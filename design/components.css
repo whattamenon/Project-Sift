@@ -180,6 +180,9 @@
 .trk-tile{display:flex;flex-direction:column;gap:var(--space-1);padding:var(--space-3);border-radius:var(--radius-md);background:var(--color-bg)}
 .trk-tile-label{display:flex;align-items:center;gap:var(--space-1);font-size:var(--text-caption-size);line-height:var(--text-caption-line);color:var(--color-text-muted);white-space:nowrap}
 .trk-tile-value{font-size:var(--text-title-size);line-height:var(--text-title-line);font-weight:var(--font-weight-medium);font-variant-numeric:tabular-nums;white-space:nowrap}
+.trk-tile-wide{grid-column:1 / -1}
+.trk-tile-edit{display:flex;align-items:baseline;gap:var(--space-1)}
+.trk-tile-edit input{width:calc(var(--size-control) + var(--space-5));padding:0;border:0;border-bottom:var(--border-width) solid var(--color-border-strong);background:transparent;color:var(--color-text);font:var(--font-weight-medium) var(--text-title-size)/var(--text-title-line) var(--font-family);font-variant-numeric:tabular-nums}
 .trk-tile-delta{font-size:var(--text-caption-size);line-height:var(--text-caption-line);color:var(--color-text-muted);white-space:nowrap}
 .trk-weight{display:flex;align-items:center;justify-content:space-between;gap:var(--space-3);height:var(--size-control)}
 .trk-weight label{white-space:nowrap}
