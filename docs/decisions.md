@@ -4,6 +4,7 @@ Newest first. Each entry: date, decision, and why or who said it.
 
 ## 2027-01-01, foundations
 
+- No mini calendar on the week view; other weeks open from the arrows and the date picker. (Sid: "no need for the calendar widget in weekly view I think".) Tracker and task counts sit on the left, week goals on the right.
 - The week view is Sid's weekly overview, also for looking back at past weeks: habits as the main section, a tracker (average sleep and steps from check-ins, weight he enters), highlights, "Describe your week", goals as they are, and tasks by day collapsed. (Sid: "I want this to be my weekly overview. I have a habit of navigating to past weeks and seeing how it was based on this".)
 - UI copy from the copy review, all first options (Sid: "Take your picks and move ahead"): empty Today "Nothing planned for today."; empty Someday "Tasks with no date land here."; stuck prompt "“Book a haircut” has moved 3 times. Pick a day or drop it?"; the stuck prompt's second button is "Delete"; check-in words "On track / Close / Behind"; check-in placeholders "07:00 / 0–100 / 0"; day line "How was your day?"; drag tooltip "Drag to move, or Alt + ↑/↓"; Someday tooltip "Plan for tomorrow".
 - Week and month views drafted from the components, with the layout choices still open for Sid.
