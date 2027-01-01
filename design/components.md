@@ -45,12 +45,28 @@ The layout and UI may still change (Sid, 2027-01-01), so each component is self-
 - **Behaviour:** shows by itself from what's in the list; untick a task and "All done" goes away.
 - **Tokens:** `--size-row`, `--color-text-muted`, `--color-border`, `--text-body-size`; indented to line up with task titles.
 
-## Habit week row
+## Habit week grid
 
-- **Purpose:** one habit across the week, in the week view.
-- **Anatomy:** name and count on the first line ("3 of 7"), seven dots below, under a row of day letters.
-- **States per dot:** done (filled), missed (empty ring), today (ringed), still to come (dashed). Each has its own shape, so it reads without colour; each dot has an accessible name like "Tue missed".
-- **Tokens:** `--space-3` (dot), `--border-width-control`, `--color-accent`, `--color-border-strong`, `--color-text`, `--text-label-size`, `--text-caption-size`.
+- **Purpose:** the main section of the week view: every habit by day, its total and the week total.
+- **Anatomy:** a real table: habit names down the side, Mon to Sun across with today's letter in bold, a Total column and a This week row.
+- **Marks:** two styles for Sid to pick from. Ticks: tick on a soft green square for done, a dash for missed, an outlined box for today, blank for days to come. Dots: filled, empty, ringed and dashed. Each mark has its own shape and an accessible name like "Tue missed".
+- **Tokens:** `--size-control` (row), `--size-checkbox` (mark), `--radius-xs`, `--color-accent`, `--color-accent-soft`, `--color-text-subtle`, `--color-border-strong`, `--color-border`.
+
+## Highlight list
+
+- **Purpose:** short lines Sid adds by hand, like the week's highlights.
+- **Anatomy:** one line per item with delete on hover, an empty line ("No highlights yet.") and an add row ("Add a highlight").
+- **Tokens:** `--size-row`, `--space-3`, `--color-border`, `--color-surface-muted`; delete is the icon button.
+
+## Short note field
+
+- **Purpose:** a few lines of free text, like "Describe your week". Not a journal: 280 characters at most.
+- **Tokens:** `--border-width`, `--color-border-strong`, `--radius-md`, `--space-3`, `--space-4`, `--text-body-*`.
+
+## Collapsible section
+
+- **Purpose:** a section that starts closed, like Tasks by day on the week view.
+- **Anatomy:** a heading, a short summary ("10 tasks, 6 done") and a chevron; the heading row is the toggle.
 
 ## Week day
 

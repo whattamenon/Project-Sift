@@ -4,13 +4,14 @@ Drafted 2027-01-01 from `docs/brief.md` and `docs/decisions.md`. Sid answered ev
 
 ## In plain words
 
-The planner keeps five kinds of things.
+The planner keeps six kinds of things.
 
 - **Tasks** are the things to do. A task sits on a day, or on no day at all, which puts it in Someday. It can have a due date, it can be pushed to a later day, and after 3 pushes it counts as stuck. It can feed a goal, but it doesn't have to.
 - **Habits** are things to do regularly. Each day Sid ticks a habit off, and each tick is saved, which gives the weekly total ("19 of 28") and the dot rows.
 - **Goals** are broad areas for a week or a month. A goal can have a number to reach, with an optional unit like km or pages, or be open-ended, which shows a count. Progress comes from linked tasks, linked habit ticks and numbers Sid types in himself. A week goal can sit under a month goal.
 - **Check-ins** are one per day: wake time, sleep score, steps and mood.
 - **Day entries** are one per day too: the one line for "How was your day?" and the sticky note.
+- **Week entries** are one per week: the weight, the highlights and a short description of the week.
 
 Notes, clippings and lists are out of scope, so they have no place here.
 
@@ -104,10 +105,23 @@ One per day.
 | day_line | text or empty | "How was your day?", one line |
 | sticky_note | text or empty | Something to keep for that day |
 
+### Week
+
+One per week, for what Sid adds to the week view by hand.
+
+| Field | Type | Notes |
+|---|---|---|
+| week_start | date | The Monday. Unique |
+| weight_kg | number or empty | Entered by Sid, one decimal place |
+| highlights | list of short text | Happenings he adds; each can be deleted |
+| description | text or empty | "Describe your week", up to 280 characters |
+
+Average sleep score and average steps are not stored. They're worked out from that week's check-ins, counting only days with a value.
+
 ## How each screen reads from this
 
 - **Day view (home):** tasks with that date, sorted by `order`; habits due that day with their tick for that date; week and month goals covering that date with their progress; that day's check-in and day entry; Someday = tasks with no date. The stuck prompt shows tasks on that day with 3 or more pushes.
-- **Week view:** Done counts tasks ticked that week (by `done_at`); Pending (includes pushed) and Stuck count undone tasks planned in that week; habit ticks for the week as dot rows with the weekly total; week goals for that week.
+- **Week view:** the weekly overview, also for past weeks. Habits are the main section: each habit's ticks by day and its total, plus the week total. Tracker: average sleep and steps from the check-ins, and the week's weight. Highlights and the description come from the Week entry. Tasks by day are collapsed by default. Done counts tasks ticked that week (by `done_at`); Pending (includes pushed) and Stuck count undone tasks planned in that week; habit ticks for the week as dot rows with the weekly total; week goals for that week.
 - **Month view:** month goals with their progress; "Due this month" = tasks whose `due_date` falls in that month.
 - **Morning sweep:** yesterday's (and older) tasks that aren't done. Today moves them to today and adds 1 to `push_count`. Pick a day moves them to that day and adds 1. Drop deletes the task, so it doesn't show in any count.
 - **Add box:** makes a task, a habit or a goal. A task with no date goes to Someday.

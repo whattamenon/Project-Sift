@@ -4,6 +4,7 @@ Newest first. Each entry: date, decision, and why or who said it.
 
 ## 2027-01-01, foundations
 
+- The week view is Sid's weekly overview, also for looking back at past weeks: habits as the main section, a tracker (average sleep and steps from check-ins, weight he enters), highlights, "Describe your week", goals as they are, and tasks by day collapsed. (Sid: "I want this to be my weekly overview. I have a habit of navigating to past weeks and seeing how it was based on this".)
 - UI copy from the copy review, all first options (Sid: "Take your picks and move ahead"): empty Today "Nothing planned for today."; empty Someday "Tasks with no date land here."; stuck prompt "“Book a haircut” has moved 3 times. Pick a day or drop it?"; the stuck prompt's second button is "Delete"; check-in words "On track / Close / Behind"; check-in placeholders "07:00 / 0–100 / 0"; day line "How was your day?"; drag tooltip "Drag to move, or Alt + ↑/↓"; Someday tooltip "Plan for tomorrow".
 - Week and month views drafted from the components, with the layout choices still open for Sid.
 - Audit choices (Sid, in one reply): nav pills stay 36px as their own size ("keep 36"); "Pick a day" and "Drop" stay as they are ("No."); Alt+↑/↓ moves the focused task ("Alt+ arrows"); empty states for no tasks, all done and empty Someday ("yes"); buttons and pills shrink slightly when pressed, not with Reduce Motion ("yes"); the header wordmark is Sift ("Sift").
