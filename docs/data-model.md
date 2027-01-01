@@ -125,7 +125,7 @@ One per week, for what Sid adds to the week view by hand.
 | highlights | list of short text | Happenings he adds; each can be deleted |
 | description | text or empty | "Describe your week", up to 280 characters |
 
-Average sleep score and average steps are not stored. They're worked out from that week's check-ins, counting only days with a value.
+Average sleep score and average steps are not stored. They're worked out from that week's check-ins, counting only days with a value. The change from last week, for all three, is worked out by comparing with the previous Week.
 
 ## How each screen reads from this
 
