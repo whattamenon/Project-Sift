@@ -7,6 +7,7 @@ Newest first. Each entry: date, decision, and why or who said it.
 - Phone is a lighter companion: today's list, habits, check-in and the add box. Week and month views stay on desktop. More can move to the phone later if Sid misses it. (Sid: "I agree.")
 - Light mode first. Dark mode may come someday, so colour tokens are named by role, not by colour, and dark mode can slot in later. (Sid: "I see it wanting it someday.")
 - Font: move off Inter and try something new. Options shown on the design canvas, Sid picks. (Sid: "Try something new.")
+- Font: Inter for now, after seeing the options. (Sid: "Let's stick to inter for now.")
 - Accessibility: WCAG AA contrast and full keyboard use on desktop. (Sid: "Yeah, that's fine.")
 - Data model drafted in `docs/data-model.md`. Items marked "to confirm" are still open.
 
