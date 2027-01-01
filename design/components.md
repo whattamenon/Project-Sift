@@ -18,6 +18,7 @@ The layout and UI may still change (Sid, 2027-01-01), so each component is self-
 - **Purpose:** turns dark mode on and off. Binary settings use a switch, not a checkbox.
 - **Anatomy:** a 52 by 32px track with a 24px round thumb. The thumb shows a sun when off and a moon when on. A real checkbox input with `role="switch"` sits over it, inside a 44px hit area, with an `aria-label`.
 - **States:** off, on, hover, focus (the usual ring on the track), disabled. The thumb slides; with Reduce Motion it jumps.
+- **Selection:** buttons, pills, the switch, calendar days and card headers can't be text-selected, so quick clicks don't highlight the text next to them.
 - **Tokens:** `--size-control-sm` (track height), `--size-checkbox` (thumb), `--radius-pill`, `--color-surface-muted` and `--color-border-strong` (off track), `--color-action` and `--color-on-action` (on), `--color-surface-raised` (thumb), `--color-text-muted` (icon), `--color-focus`.
 
 ## Checkbox

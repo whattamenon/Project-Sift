@@ -15,6 +15,7 @@
 .btn-outline{border-color:var(--color-border);color:var(--color-text)}
 .btn-sm{width:var(--size-control-sm);height:var(--size-control-sm);border-radius:var(--radius-sm)}
 .btn-danger:hover:not(:disabled),.btn-danger.is-hover{color:var(--color-danger)}
+.btn,.navpill,.switch,.pill,.cbx,.face,.cal-day,.card-head,.task-handle,.dpick>summary{-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
 .switch{position:relative;display:inline-flex;align-items:center;height:var(--size-control);cursor:pointer}
 .switch input{position:absolute;inset:0;margin:0;opacity:0;cursor:pointer}
 .switch{--switch-w:52px;--switch-pad:calc((var(--size-control-sm) - 2 * var(--border-width) - var(--size-checkbox)) / 2)}
