@@ -9,6 +9,7 @@ It covers a day, week and month view with goals, habits, tasks and a daily check
 - `docs/brief.md`: the problem, what the planner must do and what's out of scope
 - `docs/decisions.md`: a dated log of every decision
 - `docs/open-questions.md`: what still needs an answer
+- `docs/data-model.md`: what the planner stores and how each screen reads it (draft)
 - `design/`: design system tokens and component specs (to come)
 - `app/`: the app itself (empty until the build)
 

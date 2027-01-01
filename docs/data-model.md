@@ -1,0 +1,107 @@
+# Data model (draft)
+
+Drafted 2027-01-01 from `docs/brief.md` and `docs/decisions.md`. Anything marked **to confirm** is an assumption that still needs Sid's answer.
+
+## In plain words
+
+The planner keeps five kinds of things.
+
+- **Tasks** are the things to do. A task sits on a day, or on no day at all, which puts it in Someday. It can have a due date, it can be pushed to a later day, and after 3 pushes it counts as stuck. It can feed a goal, but it doesn't have to.
+- **Habits** are things to do regularly. Each day Sid ticks a habit off, and each tick is saved, which gives the weekly total ("19 of 28") and the dot rows.
+- **Goals** are broad areas for a week or a month. A goal can have a number to reach, which shows as a ring, or be open-ended, which shows a count. A week goal can sit under a month goal.
+- **Check-ins** are one per day: wake time, sleep score, steps and mood.
+- **Day entries** are one per day too: the one line for "How was your day?" and the sticky note.
+
+Notes, clippings and lists are out of scope, so they have no place here.
+
+## Entities
+
+### Task
+
+| Field | Type | Notes |
+|---|---|---|
+| id | id | |
+| title | text | Required |
+| date | date or empty | The day it's planned for. Empty means Someday |
+| due_date | date or empty | A deadline, separate from the planned day. One-off monthly items use this |
+| order | number | Position in its day's list, changed by the drag handle |
+| done | yes / no | |
+| done_at | date and time or empty | When it was ticked. **To confirm** whether the week counts use this or the planned date |
+| push_count | number | Goes up by 1 each time the task moves to a later day. 3 or more means stuck |
+| goal_id | goal or empty | Optional link to a goal |
+| created_at | date and time | |
+
+Stuck isn't stored. It's worked out from `push_count` (3 or more) and `done` (not done). **To confirm:** does moving a Someday task onto a day count as a push? This draft says no.
+
+### Habit
+
+| Field | Type | Notes |
+|---|---|---|
+| id | id | |
+| name | text | Required |
+| frequency | days of the week | Which days the habit is due. "Every day" is all seven. **To confirm** whether "3 times a week, any days" is needed |
+| goal_id | goal or empty | Optional link, so habit days can count toward a goal. **To confirm** |
+| order | number | Position in the habits card |
+| archived | yes / no | Stops it showing without losing its history |
+
+### Habit tick
+
+One row for each day a habit is ticked off.
+
+| Field | Type | Notes |
+|---|---|---|
+| habit_id | habit | |
+| date | date | One tick per habit per day |
+
+The weekly total is ticks this week out of the days each habit was due. For example, 4 habits due every day gives "19 of 28".
+
+### Goal
+
+| Field | Type | Notes |
+|---|---|---|
+| id | id | |
+| title | text | Required |
+| period | week or month | |
+| period_start | date | The Monday of the week, or the 1st of the month. **To confirm** that weeks start on Monday |
+| target | number or empty | With a number it shows a ring. Empty means open-ended and shows a count |
+| unit | text or empty | For example "km" or "tasks". **To confirm** whether a unit is needed |
+| parent_goal_id | goal or empty | A week goal can sit under a month goal |
+| order | number | Position in its card |
+
+Progress isn't stored. It's worked out from the done tasks linked to the goal, plus the ticks of any linked habit in that week or month. **To confirm:** should Sid also be able to type progress in by hand, for example kilometres run?
+
+### Check-in
+
+One per day.
+
+| Field | Type | Notes |
+|---|---|---|
+| date | date | Unique |
+| wake_time | time or empty | |
+| sleep_score | number 0 to 100, or empty | Three digits at most, checked on entry |
+| steps | number or empty | |
+| mood | 1, 2 or 3, or empty | The three faces, from low to good |
+
+### Day entry
+
+One per day.
+
+| Field | Type | Notes |
+|---|---|---|
+| date | date | Unique |
+| day_line | text or empty | "How was your day?", one line |
+| sticky_note | text or empty | Something to keep for that day |
+
+## How each screen reads from this
+
+- **Day view (home):** tasks with that date, sorted by `order`; habits due that day with their tick for that date; week and month goals covering that date with their progress; that day's check-in and day entry; Someday = tasks with no date. The stuck prompt shows tasks on that day with 3 or more pushes.
+- **Week view:** tasks dated in that week, counted as Done, Pending (includes pushed) and Stuck; habit ticks for the week as dot rows with the weekly total; week goals for that week.
+- **Month view:** month goals with their progress; "Due this month" = tasks whose `due_date` falls in that month.
+- **Morning sweep:** yesterday's (and older) tasks that aren't done. Today moves them to today and adds 1 to `push_count`. Pick a day moves them to that day and adds 1. Drop deletes the task. **To confirm** whether Drop deletes it or keeps it as dropped for the week counts.
+- **Add box:** makes a task, a habit or a goal. A task with no date goes to Someday.
+- **Phone companion:** reads the same data for today's list, habits, the check-in and the add box.
+
+## Still to decide
+
+- Where the data lives and how it syncs between PC and phone (Supabase suggested).
+- The "to confirm" items above.
