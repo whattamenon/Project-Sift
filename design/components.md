@@ -88,7 +88,7 @@ The layout and UI may still change (Sid, 2027-01-01), so each component is self-
 
 - **Purpose:** the morning check-in.
 - **Anatomy:** wake time (sun icon), sleep score 0 to 100 (moon icon) and steps (footsteps icon) in three equal columns, a divider, then three mood faces.
-- **Status after a value is typed:** four options on the design system page (mark beside the value, tinted field, tinted icon and line, word under the value), waiting for Sid's pick. Goal bands are not decided; `app/config/checkin-goals.json` holds placeholders only.
+- **Status after a value is typed:** a short word under the value, Great, Okay or Low, in `--color-status-good`, `--color-status-ok` or `--color-status-bad`, at caption size. No word until a value is entered. The word's line is kept even when empty, so the three columns stay the same height. The input points to the word with `aria-describedby`, so screen readers hear it. Goal bands are not decided; `app/config/checkin-goals.json` holds placeholders only.
 - **States:** field empty (placeholder) or filled; mood face off or picked (one at a time).
 - **Tokens:** `--size-control` (fields and faces), `--space-4` and `--space-2` gaps, `--color-border` (field line), `--radius-pill` (faces), `--focus-width` (picked face outline), `--text-caption-size` (labels).
 

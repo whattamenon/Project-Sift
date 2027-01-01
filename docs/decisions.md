@@ -4,6 +4,7 @@ Newest first. Each entry: date, decision, and why or who said it.
 
 ## 2027-01-01, foundations
 
+- Check-in status shows as a short word under each value (Great, Okay, Low), only once a value is entered. (Sid: "I like D word under value".) The goal bands behind it are not decided yet. (Sid: "Just an example. bands come later".)
 - Data model answers (Sid, in one reply):
   - Week counts use the day a task was ticked. ("Day I ticked it")
   - Moving a Someday task onto a day is not a push. ("no")

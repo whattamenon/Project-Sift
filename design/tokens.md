@@ -26,9 +26,9 @@ Names say what a value is for. Components use only these names. The values live 
 | `--color-sticky-text` | `#23211D` | TODO | Sticky note text |  |
 | `--color-sticky-muted` | `#5E5A52` | TODO | Sticky note card title |  |
 | `--color-danger` | `#B3261E` | TODO | Delete icon on hover |  |
-| `--color-status-good` | `#4F7A5C` | TODO | Status mark when a check-in value meets the goal | Proposed for the check-in status options; same green as the accent |
-| `--color-status-ok` | `#9A6410` | TODO | Status mark in the middle band | Proposed; calm amber, 3:1 or more on cards |
-| `--color-status-bad` | `#B4493F` | TODO | Status mark below the goal | Proposed; softer than the delete red |
+| `--color-status-good` | `#4F7A5C` | TODO | Check-in word when a value meets the goal | Same green as the accent |
+| `--color-status-ok` | `#9A6410` | TODO | Check-in word in the middle band | Calm amber, 4.6:1 on cards |
+| `--color-status-bad` | `#B4493F` | TODO | Check-in word below the goal | Softer than the delete red |
 | `--color-focus` | `#4F7A5C` | TODO | Keyboard focus outline, 2px |  |
 
 ## Spacing
