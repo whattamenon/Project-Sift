@@ -311,12 +311,18 @@ function onChange(e) {
   else if (a === 'checkin') {
     let v = el.value.trim();
     if (el.dataset.metric === 'wake') { if (/^\d{2}$/.test(v)) v = v + ':00'; else if (v && !/^\d{2}:\d{2}$/.test(v)) { hint(el, 'wake', true); return; } }
-    (S.checkins[d] ||= {})[el.dataset.metric] = v; save(); render();
+    (S.checkins[d] ||= {})[el.dataset.metric] = v; el.value = v; el.dataset.prev = v; save();
+    // update this field in place, so a click on the next field isn't lost to a redraw
+    const f = el.closest('.field'), st = band(el.dataset.metric, v), w = f.querySelector('.chip-word');
+    if (st) f.dataset.state = st; else delete f.dataset.state;
+    w.classList.remove('is-hint'); delete w.dataset.was; w.textContent = st ? WORD[st] : '';
   }
   else if (a === 'mood') { (S.checkins[d] ||= {}).mood = el.value; save(); }
   else if (a === 'dayline') { day(d).line = el.value; save(); }
   else if (a === 'sticky') { day(d).sticky = el.value; save(); }
-  else if (a === 'weight') { const v = el.value.trim().replace(',', '.').replace(/\.$/, ''); wk(d).weight = v === '' ? null : v; save(); render(); }
+  else if (a === 'weight') { const v = el.value.trim().replace(',', '.').replace(/\.$/, ''); wk(d).weight = v === '' ? null : v; el.value = v; el.dataset.prev = v; save();
+    const p = weekStats(add(d, -7)), old = document.getElementById('wk-weight-d'), tmp = document.createElement('div');
+    tmp.innerHTML = delta(v === '' ? null : v, p.weight, 'kg'); const n = tmp.firstChild; n.id = 'wk-weight-d'; old.replaceWith(n); }
   else if (a === 'wdesc') { wk(d).description = el.value; save(); }
   else if (a === 'theme') { S.meta.theme = el.checked ? 'dark' : 'light'; save(); document.documentElement.dataset.theme = S.meta.theme; }
 }
