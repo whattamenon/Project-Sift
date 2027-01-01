@@ -49,7 +49,7 @@ The layout and UI may still change (Sid, 2027-01-01), so each component is self-
 
 - **Purpose:** the main section of the week view, and the only place habits are logged, by hand: every habit by day, its total and the week total. Avoid habits carry a small "Avoid" tag and count like the others; a tick means it was kept.
 - **Anatomy:** a real table: habit names down the side, Mon to Sun across with today's letter in bold, a Total column and a This week row.
-- **Marks:** two styles for Sid to pick from. Ticks: tick on a soft green square for done, a dash for missed, an outlined box for today, blank for days to come. Dots: filled, empty, ringed and dashed. Each mark has its own shape and an accessible name like "Tue missed".
+- **Marks:** large check boxes (32px box in a 44px hit area, in 52px rows). Empty: not done. Green with a white tick: done; the tick draws in as you check it (180ms, off with Reduce Motion) and the box shrinks slightly while pressed. Dark outline: today. Dashed and faded: days still to come, which can't be checked. Space toggles a focused box; each box is named like "Walk 20 minutes, Tue". Totals update as you check.
 - **Tokens:** `--size-control` (row), `--size-checkbox` (mark), `--radius-xs`, `--color-accent`, `--color-accent-soft`, `--color-text-subtle`, `--color-border-strong`, `--color-border`.
 
 ## Highlight list
@@ -72,12 +72,12 @@ The layout and UI may still change (Sid, 2027-01-01), so each component is self-
 ## Week tracker
 
 - **Purpose:** the week's numbers, on the left of the week view. Average sleep and steps are worked out from the check-ins; weight is typed in (kg).
-- **Options for Sid:** A rows with icons, B two tiles with the change from last week (built), C one sentence. All three are on the canvas.
+- **Anatomy:** two tiles, Avg sleep and Avg steps, each with its value and an arrow for the change from last week (Sid's pick), then the weight field.
 - **Tokens:** `--color-bg` tiles on the card's `--color-surface`, `--radius-md`, `--space-3`, `--text-title-size` for the tile value, `--text-caption-size` for labels and change.
 
 ## Layout rule
 
-Every view has a middle column of collapsible sections that grows and shrinks with what's open and scrolls with the page. Side columns stay in view while the middle scrolls (sticky). Day has both sides, week has the left side only, month has none.
+Every view has a middle column of collapsible sections that grows and shrinks with what's open and scrolls with the page. Side columns stay in view while the middle scrolls (sticky). Day has both sides, week has the left side only, month has the right side only (Due this month).
 
 On touch screens, the hover-only icons on task and highlight rows (tomorrow, delete) always show, since there's no hover.
 
