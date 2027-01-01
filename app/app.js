@@ -109,7 +109,7 @@ function calGrid(month, { picked = '', act = 'cal-day' } = {}) {
 function field(metric, label, icon, value, ph) {
   const st = band(metric, value), id = 'ci-' + metric;
   return `<div class="field" data-metric="${metric}"${st ? ` data-state="${st}"` : ''}><label class="field-label" for="${id}">${I[icon]}<span>${label}</span></label>`
-    + `<label class="inbox" for="${id}"><input id="${id}" type="text" value="${E(value ?? '')}" placeholder="${E(ph)}" aria-describedby="${id}-w" inputmode="${metric === 'wake' ? 'text' : 'numeric'}" data-act="checkin" data-metric="${metric}"></label>`
+    + `<label class="inbox" for="${id}"><input id="${id}" type="text" value="${E(value ?? '')}" placeholder="${E(ph)}" aria-describedby="${id}-w" inputmode="numeric" maxlength="${{ wake: 5, sleep: 3, steps: 6 }[metric]}" autocomplete="off" data-act="checkin" data-metric="${metric}"></label>`
     + `<span class="chip-word" id="${id}-w">${st ? WORD[st] : ''}</span></div>`;
 }
 const FACES = [['Low', 'M8.5 16.5c2-1.5 5-1.5 7 0'], ['Okay', 'M9 15.5h6'], ['Good', 'M8.5 14.5c2 2 5 2 7 0']];
@@ -177,7 +177,7 @@ function weekView() {
   const tracker = card('Tracker', '<div class="trk-tiles">'
     + `<div class="trk-tile"><span class="trk-tile-label">${I.moon}Avg sleep</span><span class="trk-tile-value">${num(s.sleep)}</span>${delta(s.sleep, p.sleep, '')}</div>`
     + `<div class="trk-tile"><span class="trk-tile-label">${I.steps}Avg steps</span><span class="trk-tile-value">${num(s.steps)}</span>${delta(s.steps, p.steps, '')}</div>`
-    + `<div class="trk-tile trk-tile-wide"><label class="trk-tile-label" for="wk-weight">${I.scale}Weight</label><label class="inbox trk-tile-edit" for="wk-weight"><input id="wk-weight" type="text" inputmode="decimal" value="${E(w.weight ?? '')}" aria-describedby="wk-weight-u" data-act="weight"><span class="field-unit" id="wk-weight-u">kg</span></label>${delta(s.weight, p.weight, 'kg')}</div>`
+    + `<div class="trk-tile trk-tile-wide"><label class="trk-tile-label" for="wk-weight">${I.scale}Weight</label><label class="inbox trk-tile-edit" for="wk-weight"><input id="wk-weight" type="text" inputmode="decimal" maxlength="5" autocomplete="off" value="${E(w.weight ?? '')}" aria-describedby="wk-weight-u" data-act="weight"><span class="field-unit" id="wk-weight-u">kg</span></label>${delta(s.weight, p.weight, 'kg').replace('<span class="trk-tile-delta"', '<span id="wk-weight-d" class="trk-tile-delta"')}</div>`
     + '</div><p class="card-sub">Sleep and steps are averages of your check-ins. Arrows compare with last week.</p>', 'tracker');
   // habit grid
   let A = 0, B = 0;
@@ -308,16 +308,56 @@ function onChange(e) {
   if (a === 'done') { const t = task(el.closest('[data-task]').dataset.task); t.done = el.checked; save(); render(); }
   else if (a === 'pill') { const k = el.dataset.id + '|' + d; if (el.checked) S.dayHabit[k] = true; else delete S.dayHabit[k]; save(); render(); }
   else if (a === 'hlog') { const k = el.dataset.id + '|' + el.dataset.date; if (el.checked) S.habitLog[k] = true; else delete S.habitLog[k]; save(); render(); }
-  else if (a === 'checkin') { (S.checkins[d] ||= {})[el.dataset.metric] = el.value.trim(); save(); render(); }
+  else if (a === 'checkin') {
+    let v = el.value.trim();
+    if (el.dataset.metric === 'wake') { if (/^\d{2}$/.test(v)) v = v + ':00'; else if (v && !/^\d{2}:\d{2}$/.test(v)) { hint(el, 'wake', true); return; } }
+    (S.checkins[d] ||= {})[el.dataset.metric] = v; save(); render();
+  }
   else if (a === 'mood') { (S.checkins[d] ||= {}).mood = el.value; save(); }
   else if (a === 'dayline') { day(d).line = el.value; save(); }
   else if (a === 'sticky') { day(d).sticky = el.value; save(); }
-  else if (a === 'weight') { const v = el.value.trim().replace(',', '.'); wk(d).weight = v === '' ? null : v; save(); render(); }
+  else if (a === 'weight') { const v = el.value.trim().replace(',', '.').replace(/\.$/, ''); wk(d).weight = v === '' ? null : v; save(); render(); }
   else if (a === 'wdesc') { wk(d).description = el.value; save(); }
   else if (a === 'theme') { S.meta.theme = el.checked ? 'dark' : 'light'; save(); document.documentElement.dataset.theme = S.meta.theme; }
 }
+// ---------- field rules: bad characters never get in ----------
+const HINT = { wake: 'Use hh:mm', sleep: '0 to 100', steps: 'Numbers only', weight: 'Like 72.5' };
+function cleanWake(raw) {
+  let out = '';
+  for (const c of raw.replace(/\D/g, '')) {
+    const n = out.length, v = +c;
+    if (n === 0) { if (v > 2) { out = '0' + c; continue; } out += c; }
+    else if (n === 1) { if (out[0] === '2' && v > 3) break; out += c; }
+    else if (n === 2) { if (v > 5) break; out += c; }
+    else if (n === 3) out += c;
+    if (out.length === 4) break;
+  }
+  return out.length > 2 ? out.slice(0, 2) + ':' + out.slice(2) : out;
+}
+function cleanField(kind, raw) {
+  if (kind === 'wake') return cleanWake(raw);
+  if (kind === 'sleep') { const d = raw.replace(/\D/g, '').slice(0, 3); return d === '' || +d <= 100 ? String(d === '' ? '' : +d) : null; }
+  if (kind === 'steps') { const d = raw.replace(/\D/g, '').replace(/^0+(?=\d)/, '').slice(0, 6); return d; }
+  if (kind === 'weight') { const m = /^(\d{0,3})(?:[.,](\d?))?$/.exec(raw.trim()); return m ? m[1] + (raw.includes('.') || raw.includes(',') ? '.' + (m[2] || '') : '') : null; }
+  return raw;
+}
+function hint(el, kind, on) {
+  const w = kind === 'weight' ? document.getElementById('wk-weight-d') : document.getElementById('ci-' + kind + '-w');
+  if (!w) return;
+  if (on) { w.dataset.was ??= w.textContent; w.textContent = HINT[kind]; w.classList.add('is-hint'); clearTimeout(w._t); w._t = setTimeout(() => hint(el, kind, false), 2500); }
+  else if (w.classList.contains('is-hint')) { w.textContent = w.dataset.was || ''; delete w.dataset.was; w.classList.remove('is-hint'); }
+}
+function guard(el) {
+  const kind = el.dataset.act === 'weight' ? 'weight' : el.dataset.act === 'checkin' ? el.dataset.metric : null;
+  if (!kind) return;
+  const prev = el.dataset.prev ?? '', raw = el.value, c = cleanField(kind, raw), next = c == null ? prev : c;
+  if (next !== raw) { el.value = next; el.setSelectionRange(next.length, next.length); hint(el, kind, true); }
+  el.dataset.prev = el.value;
+}
+document.addEventListener('focusin', e => { const el = e.target; if (el.dataset && (el.dataset.act === 'checkin' || el.dataset.act === 'weight')) el.dataset.prev = el.value; });
 function onInput(e) {
   const el = e.target;
+  guard(el);
   if (el.dataset.act === 'wdesc') { $('#wk-desc-n').textContent = `${el.value.length} of 280`; wk(R.date).description = el.value; save(); }
   if (el.dataset.act === 'sticky') { day(R.date).sticky = el.value; save(); }
 }
