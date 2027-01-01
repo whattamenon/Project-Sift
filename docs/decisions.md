@@ -1,0 +1,22 @@
+# Decisions log
+
+Newest first. Each entry: date, decision, and why or who said it.
+
+## 2027-01-01
+
+- Working name is Project Dumper until a real name is picked.
+- Built like a product, with Sid as the only user.
+- Design system comes before more screens: tokens, then components, then screens rebuilt from them.
+- Docs, tokens and later the app live in this repo. The design canvas stays for visual review.
+- Tasks get drag handles to reorder them.
+- The look (option D: cream paper, soft green, dark greeting panel) is no longer locked. We may revisit it before components.
+- It's a planner, not a journal. No notes, clippings or lists.
+- Day view is home. Today stays one open list.
+- Goals are broad areas. Tasks can feed them, but linking is optional.
+- Habits show a weekly total (for example "19 of 28") with dot rows under it, in the week view.
+- Week task counts: Done, Pending (includes pushed) and Stuck (pushed 3 or more times).
+- Daily check-in: wake time, sleep score, steps and mood. No out-of-bed time.
+- Clock and calendar on the day view are must-haves.
+- Every side card on the day view can collapse.
+- "How was your day?" is one line. The sticky note is separate.
+- One-off monthly items are tasks with a due date, not goals.

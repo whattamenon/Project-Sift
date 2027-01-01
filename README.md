@@ -1,0 +1,23 @@
+# Project Dumper
+
+Working name. A personal planner, built like a product, with one user: Sid.
+
+It covers a day, week and month view with goals, habits, tasks and a daily check-in. It is not a notes app or a journal.
+
+## What's here
+
+- `docs/brief.md`: the problem, what the planner must do and what's out of scope
+- `docs/decisions.md`: a dated log of every decision
+- `docs/open-questions.md`: what still needs an answer
+- `design/`: design system tokens and component specs (to come)
+- `app/`: the app itself (empty until the build)
+
+## Design canvases
+
+- Look and screens: https://claude.ai/artifact/QATmb6zSWaVxnK44kznZYu
+- Early sketches: https://claude.ai/artifact/8djZFEGpjo51bcfksbX1Pm
+
+## How we work
+
+Each step is written here and logged in `docs/decisions.md` before the next one starts:
+brief, foundations and data model, information architecture, design system, screens, build.
