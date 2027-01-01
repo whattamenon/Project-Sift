@@ -10,3 +10,10 @@ Tokens and component specs go here once the foundations are settled.
 - Task row: checkbox with a check mark when done, drag handle, optional goal tag, bigger tap area.
 - Habit: reads as a tick-off, not a button.
 - Card: collapsible header.
+
+## Text and layout rules
+
+- Labels and titles stay on one line. Long ones end in an ellipsis, with the full text on hover.
+- Counts (like "3 of 5") never wrap and use tabular figures.
+- Progress bars span the full width of their card, with the same height and gap on every row.
+- Goals without a number show their count and an empty track, so every row has the same height.
