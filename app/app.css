@@ -45,6 +45,7 @@ dialog.dlg::backdrop{background:var(--color-scrim,rgba(26,26,26,.32))}
 .card-sub.is-empty{margin:0;color:var(--color-text-muted)}
 .hgrid td.is-off{color:var(--color-text-subtle)}
 .list-nohandle .empty{padding-left:0}
+.wday .empty{padding-left:calc(var(--size-control) + var(--space-1))}
 .col-side{scrollbar-width:none}
 .col-side::-webkit-scrollbar{display:none}
 .add input:focus-visible{outline:none}
