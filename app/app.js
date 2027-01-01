@@ -397,10 +397,11 @@ function onKey(e) {
     const cb = document.getElementById('cb-' + t.id); if (cb) cb.focus();
     return;
   }
-  // N opens the Add box when no field has focus
-  if ((e.key === 'n' || e.key === 'N') && !e.ctrlKey && !e.metaKey && !e.altKey && !el.closest('input,textarea,select,[contenteditable],dialog')) { e.preventDefault(); openAdd(); }
+  // N and T work unless you're typing (ticking a box doesn't count as typing)
+  const typing = !!el.closest('textarea,select,[contenteditable],dialog') || (el.tagName === 'INPUT' && !['checkbox', 'radio', 'button'].includes(el.type));
+  if ((e.key === 'n' || e.key === 'N') && !e.ctrlKey && !e.metaKey && !e.altKey && !typing) { e.preventDefault(); openAdd(); }
   // T goes back to today
-  if ((e.key === 't' || e.key === 'T') && !e.ctrlKey && !e.metaKey && !e.altKey && !el.closest('input,textarea,select,[contenteditable],dialog')) { e.preventDefault(); calMonth = monthStart(today()); if (R.view === 'day' && R.date === today()) render(); else go('day', today()); }
+  if ((e.key === 't' || e.key === 'T') && !e.ctrlKey && !e.metaKey && !e.altKey && !typing) { e.preventDefault(); calMonth = monthStart(today()); if (R.view === 'day' && R.date === today()) render(); else go('day', today()); }
   if (e.key === 'Escape' && pop) { e.preventDefault(); closePop(); }
 }
 // remember which cards and sections are open
