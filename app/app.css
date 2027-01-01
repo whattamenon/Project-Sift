@@ -42,6 +42,12 @@ dialog.dlg::backdrop{background:var(--color-scrim,rgba(26,26,26,.32))}
 .pop{position:fixed;z-index:20}
 .card-sub.is-empty{margin:0;color:var(--color-text-muted)}
 .hgrid td.is-off{color:var(--color-text-subtle)}
+.list-nohandle .empty{padding-left:0}
+.col-side{scrollbar-width:none}
+.col-side::-webkit-scrollbar{display:none}
+.add input:focus-visible{outline:none}
+.add:focus-within{outline:var(--focus-width) solid var(--color-focus);outline-offset:calc(-1 * var(--focus-width));border-radius:var(--radius-sm)}
+.pair-col .card-sub.is-empty{display:flex;align-items:center;min-height:var(--space-5)}
 .app-note{font-size:var(--text-caption-size);line-height:var(--text-caption-line);color:var(--color-text-muted)}
 .task[draggable=true]{cursor:default}
 .task.is-dragging{opacity:.4}

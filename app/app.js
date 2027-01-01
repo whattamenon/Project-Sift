@@ -43,7 +43,7 @@ const wk = w => (S.weeks[w] ||= { highlights: [] });
 const goalsFor = (period, start) => S.goals.filter(g => g.period === period && g.start === start);
 const goalCount = g => S.tasks.filter(t => t.goal_id === g.id && t.done).length + (g.manual || 0);
 const goalText = g => { const n = goalCount(g); return g.target ? `${n} of ${g.target}${g.unit ? ' ' + g.unit : ''}` : `${n} done`; };
-const dueOn = (h, d) => (h.days || [0,1,2,3,4,5,6]).includes(wdi(d));
+const dueOn = (h, d) => (!h.created || d >= h.created) && (h.days || [0,1,2,3,4,5,6]).includes(wdi(d));
 
 // check-in bands: placeholders until Sid sets real ones (app/config/checkin-goals.json)
 let BANDS = { wake: { better: 'lower', great: '07:00', ok: '08:00' }, sleep: { better: 'higher', great: 76, ok: 65 }, steps: { better: 'higher', great: 8000, ok: 5000 } };
@@ -165,7 +165,7 @@ function weekStats(ws) {
   return { sleep: avg(vals('sleep')), steps: avg(vals('steps')), weight: S.weeks[ws]?.weight ?? null };
 }
 function delta(now, before, unit, fmt = n => n.toLocaleString('en-GB')) {
-  if (now == null || before == null || now === '' || before === '') return `<span class="trk-tile-delta">–</span>`;
+  if (now == null || before == null || now === '' || before === '') return `<span class="trk-tile-delta" aria-hidden="true">&nbsp;</span>`;
   const d = Math.round((Number(now) - Number(before)) * 10) / 10;
   if (!d) return `<span class="trk-tile-delta" aria-label="Same as last week">Same</span>`;
   const more = d > 0, a = fmt(Math.abs(d));
@@ -204,8 +204,8 @@ function weekView() {
   const main = `<main class="col col-main"><h1 class="headline">Week of ${dm(ws).replace(/ (\w+)$/, (m, x) => ' ' + MON.find(n => n.startsWith(x)))}</h1>`
     + csec('Habits', grid, S.habits.length ? `${A} of ${B} this week` : '', 'w-habits')
     + csec('Goals', gw.length ? rows(gw.map(g => goalRow(g.name, goalText(g)))) : '<p class="card-sub is-empty">No goals this week.</p>', `${gw.length} this week`, 'w-goals')
-    + csec('Tasks by day', `<div class="week-days">${days}</div>`, `${wt.length} tasks, ${wt.filter(x => x.done).length} done, ${wt.filter(stuck).length} stuck`, 'w-tasks', false)
-    + csec('Highlights', items, String(hl.length), 'w-hl')
+    + csec('Tasks by day', `<div class="week-days">${days}</div>`, wt.length ? `${wt.length} task${wt.length !== 1 ? 's' : ''}, ${wt.filter(x => x.done).length} done, ${wt.filter(stuck).length} stuck` : '', 'w-tasks', false)
+    + csec('Highlights', items, hl.length ? String(hl.length) : '', 'w-hl')
     + csec('Describe your week', `<textarea id="wk-desc" class="notefield" maxlength="280" placeholder="A few lines on how the week went" aria-label="Describe your week" aria-describedby="wk-desc-n" data-act="wdesc">${E(desc)}</textarea><p class="notefield-foot" id="wk-desc-n">${desc.length} of 280</p>`, '', 'w-desc')
     + '</main>';
   return `<div class="day-cols two"><aside class="col col-side">${tracker}</aside>${main}</div>`;
@@ -368,7 +368,7 @@ function dialog(html, onClose) {
 
 // Morning sweep: first open of the day, when tasks from earlier days aren't done.
 function maybeSweep() {
-  const t = today(); if (S.meta.sweptOn === t) return;
+  const t = today(); if (S.meta.sweptOn === t && !/[?&]sweep\b/.test(location.search)) return;
   const left = S.tasks.filter(x => x.date && x.date < t && !x.done).sort((a, b) => a.date < b.date ? -1 : a.order - b.order);
   if (!left.length) { S.meta.sweptOn = t; save(); return; }
   const pick = {}; left.forEach(x => pick[x.id] = { how: 'today', date: null });
@@ -409,7 +409,7 @@ function openAdd() {
 <input class="inbox add-main" type="text" name="title" placeholder="What do you want to add?" aria-label="What do you want to add?" autocomplete="off" required>
 ${seg('kind', [['Task', 'task', 't-task'], ['Habit', 'habit', 't-habit'], ['Goal', 'goal', 't-goal']], 'task', 'What it is')}
 <div class="add-rows add-panel p-task"><div class="add-row" role="group" aria-labelledby="ad-w"><span class="add-label" id="ad-w">When</span>${seg('when', [['Today', 'today'], ['Tomorrow', 'tomorrow'], ['Pick a date', 'pick'], ['Someday', 'someday']], 'today')}</div>
-<div class="add-row"><label class="add-label" for="ad-g">Goal</label><select id="ad-g" name="goal" class="inbox"><option value="">No goal</option>${gopts.map(g => `<option value="${g.id}">${E(g.name)}</option>`).join('')}</select></div></div>
+${gopts.length ? '' : '<!--'}<div class="add-row"><label class="add-label" for="ad-g">Goal</label><select id="ad-g" name="goal" class="inbox"><option value="">No goal</option>${gopts.map(g => `<option value="${g.id}">${E(g.name)}</option>`).join('')}</select></div>${gopts.length ? '' : '-->'}</div>
 <div class="add-rows add-panel p-habit"><div class="add-row" role="group" aria-labelledby="ad-ty"><span class="add-label" id="ad-ty">Type</span>${seg('type', [['Do', 'do'], ['Avoid', 'avoid']], 'do')}</div>
 <div class="add-row" role="group" aria-labelledby="ad-dy"><span class="add-label" id="ad-dy">Days</span><div class="days">${days}</div></div></div>
 <div class="add-rows add-panel p-goal"><div class="add-row" role="group" aria-labelledby="ad-f"><span class="add-label" id="ad-f">For</span>${seg('for', [['This week', 'week'], ['This month', 'month']], 'week')}</div>
@@ -433,7 +433,7 @@ ${seg('kind', [['Task', 'task', 't-task'], ['Habit', 'habit', 't-habit'], ['Goal
     const kind = f.kind.value;
     if (kind === 'task') {
       const w = f.when.value, date = w === 'today' ? t : w === 'tomorrow' ? add(t, 1) : w === 'pick' ? (when || add(t, 1)) : null;
-      S.tasks.push({ id: uid(), title, date, done: false, order: date ? nextOrder(date) : Math.max(0, ...S.tasks.filter(x => !x.date).map(x => x.order + 1)), push_count: 0, goal_id: f.goal.value || null, due: null, created: t });
+      S.tasks.push({ id: uid(), title, date, done: false, order: date ? nextOrder(date) : Math.max(0, ...S.tasks.filter(x => !x.date).map(x => x.order + 1)), push_count: 0, goal_id: (f.goal && f.goal.value) || null, due: null, created: t });
     } else if (kind === 'habit') {
       const ds = $$('input[name="days"]:checked', f).map(x => +x.value);
       if (!ds.length) { err.textContent = 'Pick at least one day.'; err.hidden = false; return; }
