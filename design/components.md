@@ -224,3 +224,11 @@ These differed across the day view and now follow one rule:
 - Day arrows were bordered in one place and borderless in another; now secondary for the day arrows and ghost for small calendar arrows.
 - H1 had no focus state; every control now has the same focus ring.
 - The popover used the grey card colour; it's now white with a shadow.
+
+## Week planning bits
+
+- **Goal tag:** a small outlined pill after a task's title with the goal's name. Ellipsis past 160px.
+- **Moved line:** a muted task row with no checkbox and "Moved to Thu" on the right. It shows on the day a task was planned for before it moved.
+- **Folded days:** one row, "Tuesday 5 Jan to Sunday 10 Jan" on the left and "Nothing planned" on the right. Today always gets its own row, in the today style.
+- **Calendar dot:** 4px dot under a day that has tasks; the number moves up 1px to make room. On today it uses the on-action colour.
+- **Day chips:** the segmented control with 12px side padding so seven days and Someday fit the Add box. Past days use the disabled opacity.

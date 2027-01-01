@@ -2,6 +2,16 @@
 
 Newest first. Each entry: date, decision, and why or who said it.
 
+## 2027-01-01: Faster week planning (Sid: "Yes" to all five)
+
+- In the week view, the Add box offers this week's days as chips (past days greyed out), plus Someday.
+- Tasks by day starts open.
+- The side calendar shows a dot under days that have tasks.
+- Tasks remember the days they were planned for. The week view shows "Moved to Thu" on the old day.
+- Tasks linked to a goal show the goal's name as a small tag.
+- The morning sweep has a Someday option. Sending a task to Someday doesn't count as a push.
+- Empty days in Tasks by day fold into one line; today always keeps its own line.
+
 ## 2027-01-01: +1 on goals
 
 Sid picked a +1 button on each goal row (his words: "Maybe add +1 on goals"). Tasks can still link to a goal from the Add box. Both add up in the count.

@@ -217,7 +217,7 @@ function weekView() {
     const l = tasksOn(d), gh = ghosts(d);
     if (!l.length && !gh.length) { if (d === t) { flush(); run = [d]; flush(); } else run.push(d); return; }
     flush();
-    days += `<section class="wday" aria-label="${WDL[i]} ${dm(d)}"><div class="wday-head${d === t ? ' is-today' : ''}"><span>${dayName(d, i)}</span><span>${l.length} task${l.length !== 1 ? 's' : ''}</span></div><div class="list">`
+    days += `<section class="wday" aria-label="${WDL[i]} ${dm(d)}"><div class="wday-head${d === t ? ' is-today' : ''}"><span>${dayName(d, i)}</span><span>${l.length ? `${l.length} task${l.length !== 1 ? 's' : ''}` : `${gh.length} moved`}</span></div><div class="list">`
       + l.map(x => taskRow(x, { handle: false })).join('')
       + gh.map(x => `<div class="task task-ghost"><span class="task-title" title="${E(x.title)}">${E(x.title)}</span><span class="task-tag">Moved to ${E(movedTo(x))}</span></div>`).join('') + '</div></section>';
   });
@@ -460,7 +460,7 @@ function dialog(html, onClose) {
 // Morning sweep: first open of the day, when tasks from earlier days aren't done.
 function maybeSweep() {
   const t = today(); if (S.meta.sweptOn === t && !/[?&]sweep\b/.test(location.search)) return;
-  const left = S.tasks.filter(x => x.date && x.date < t && !x.done).sort((a, b) => a.date < b.date ? -1 : a.order - b.order);
+  const left = S.tasks.filter(x => x.date && x.date < t && !x.done).sort((a, b) => a.date < b.date ? -1 : a.date > b.date ? 1 : a.order - b.order);
   if (!left.length) { S.meta.sweptOn = t; save(); return; }
   const pick = {}; left.forEach(x => pick[x.id] = { how: 'today', date: null });
   const allYesterday = left.every(x => x.date === add(t, -1));

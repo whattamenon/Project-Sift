@@ -99,6 +99,8 @@ button,input,select,textarea{font-family:inherit;font-size:inherit;color:inherit
 .cal-day{position:relative}
 .cal-day.has-tasks::after{content:'';position:absolute;left:50%;bottom:calc(var(--space-1) - var(--border-width));width:var(--space-1);height:var(--space-1);margin-left:calc(-0.5 * var(--space-1));border-radius:var(--radius-pill);background:var(--color-text-muted)}
 .cal-day.is-today.has-tasks::after{background:var(--color-on-action)}
+.cal-day.has-tasks span{transform:translateY(calc(-1 * var(--label-optical-offset)))}
+.cal-day.is-today.has-tasks span{transform:translate(-1px,calc(-1 * var(--label-optical-offset)))}
 .dpick{position:relative}
 .dpick>summary{list-style:none}
 .dpick>summary::-webkit-details-marker{display:none}
@@ -264,6 +266,8 @@ select.inbox{appearance:none;padding-right:calc(var(--space-3) + var(--space-5))
 .wday-fold{display:flex;align-items:center;justify-content:space-between;gap:var(--space-4);height:var(--size-row);border-bottom:var(--border-width) solid var(--color-border);font-size:var(--text-label-size);font-weight:var(--font-weight-medium);color:var(--color-text-muted);white-space:nowrap}
 .wday-fold span:last-child{font-weight:var(--font-weight-regular)}
 .wday-fold.is-today span:first-child{color:var(--color-text);font-weight:var(--font-weight-semibold)}
+.week-days>.wday-fold:last-child{border-bottom:0}
+.sweep-row .seg label{padding-left:var(--space-3);padding-right:var(--space-3)}
 /* month grid */
 .mgrid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));border-top:var(--border-width) solid var(--color-border);border-left:var(--border-width) solid var(--color-border)}
 .mgrid-wd{padding:var(--space-2) var(--space-3);font-size:var(--text-caption-size);line-height:var(--text-caption-line);font-weight:var(--font-weight-medium);color:var(--color-text-muted);border-right:var(--border-width) solid var(--color-border);border-bottom:var(--border-width) solid var(--color-border)}
