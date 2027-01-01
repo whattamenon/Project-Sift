@@ -4,6 +4,16 @@ Newest first. Each entry: date, decision, and why or who said it.
 
 ## 2027-01-01, foundations
 
+- Data model answers (Sid, in one reply):
+  - Week counts use the day a task was ticked. ("Day I ticked it")
+  - Moving a Someday task onto a day is not a push. ("no")
+  - Habits use set days for now. ("set days for now")
+  - Ticking a habit adds to its linked goal. ("yes")
+  - Weeks start on Monday. ("Yes")
+  - Goals take an optional unit. ("unit, optional")
+  - Sid can type progress into a goal by hand. ("yes")
+  - Drop in the sweep deletes the task. ("delete")
+  - Data lives in Supabase. ("Supabase")
 - Button and pill labels are centred on Inter's cap height, with equal side padding; arrows and the plus are icons. (Sid: "button text does not look centered anywhere".) Habit pills have even padding. (Sid: "habit pill padding".)
 - Side cards use dividers between sections and list items. (Sid: "Use dividers in side cards as needed".)
 - The date picker's month dropdown uses 3-letter names for every month, so each one fits. (Sid: "If month name is too long for date picker use first 3 letters only".)
