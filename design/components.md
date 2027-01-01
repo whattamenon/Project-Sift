@@ -204,7 +204,7 @@ Counts (Done, Pending, Stuck) and Due this month reuse the goal row: a name on t
 - **Anatomy:** wake time (sun icon), sleep score 0 to 100 (moon icon) and steps (footsteps icon) in three equal columns, a divider, then three mood faces.
 - **Status after a value is typed:** a short word under the value, Great, Okay or Low, in `--color-status-good`, `--color-status-ok` or `--color-status-bad`, at caption size. No word until a value is entered. The word's line is kept even when empty, so the three columns stay the same height. The input points to the word with `aria-describedby`, so screen readers hear it. Goal bands are not decided; `app/config/checkin-goals.json` holds placeholders only.
 - **States:** field empty (placeholder) or filled; mood face off or picked. The faces are real radio buttons, so one pick at a time and arrow keys move between them.
-- **Tokens:** `--size-control` (input boxes and faces), `--space-3` between the columns so the boxes fit in the 280px column, `--radius-pill` (faces), `--focus-width` (picked face outline), `--text-caption-size` (labels).
+- **Tokens:** `--size-control` (input boxes and faces), columns of 66, 66 and 84px with `--space-2` between them, so Steps fits 6 digits in the 280px column, `--radius-pill` (faces), `--focus-width` (picked face outline), `--text-caption-size` (labels).
 
 ## How was your day?
 
