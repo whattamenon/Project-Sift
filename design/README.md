@@ -2,7 +2,7 @@
 
 Tokens and component specs go here once the foundations are settled.
 
-- `tokens.json`: spacing, type, radii, colour (named by role, not colour)
+- `tokens.css` and `tokens.md`: colour, spacing, type, radii, sizes and shadow, named by role (first draft)
 - `components/`: one spec per component with its states
 
 ## Known component requirements
