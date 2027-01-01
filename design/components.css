@@ -2,6 +2,7 @@
 :focus-visible{outline:var(--focus-width) solid var(--color-focus);outline-offset:var(--focus-offset)}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:var(--space-2);height:var(--size-control);padding:calc(2 * var(--label-optical-offset)) var(--space-4) 0;border:var(--border-width) solid transparent;border-radius:var(--radius-pill);background:transparent;color:var(--color-text);font:var(--font-weight-medium) var(--text-label-size)/var(--line-tight) var(--font-family);white-space:nowrap;cursor:pointer}
 *,*::before,*::after{box-sizing:border-box}
+button,input,select,textarea{font-family:inherit;font-size:inherit;color:inherit}
 .btn:disabled{opacity:var(--opacity-disabled);cursor:not-allowed}
 .btn.is-focus{outline:var(--focus-width) solid var(--color-focus);outline-offset:var(--focus-offset)}
 .btn-primary{background:var(--color-action);color:var(--color-on-action)}
@@ -95,7 +96,10 @@
 .picker-trigger{font-variant-numeric:tabular-nums}
 .picker{display:flex;flex-direction:column;gap:var(--space-4);width:var(--size-popover);padding:var(--space-5);background:var(--color-surface-raised);border:var(--border-width) solid var(--color-border);border-radius:var(--radius-lg);box-shadow:var(--shadow-popover)}
 .picker-head{display:flex;align-items:center;gap:var(--space-2)}
-.select{flex:1;height:var(--size-control-sm);padding:0 var(--space-2);border:var(--border-width) solid var(--color-border);border-radius:var(--radius-sm);background:var(--color-bg);font:var(--font-weight-medium) var(--text-label-size) var(--font-family);color:var(--color-text)}
+.select{flex:1;min-width:0;height:var(--size-control-sm);padding:0 calc(var(--space-2) + var(--space-4)) 0 var(--space-2);border:var(--border-width) solid var(--color-border-strong);border-radius:var(--radius-sm);background:var(--color-surface-raised) no-repeat right var(--space-2) center/14px url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238A8A87' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");font:var(--font-weight-medium) var(--text-label-size)/var(--line-tight) var(--font-family);color:var(--color-text);-webkit-appearance:none;appearance:none;cursor:pointer}
+.select:hover{border-color:var(--color-text-muted)}
+.btn-text-sm{height:var(--size-control-sm);padding:calc(2 * var(--label-optical-offset)) var(--space-3) 0;border-radius:var(--radius-sm);font-size:var(--text-label-size);color:var(--color-text-muted)}
+.btn-text-sm:hover{color:var(--color-text);background:var(--color-surface-muted)}
 .select-year{flex:none;width:calc(var(--space-7) + var(--space-6))}
 .picker-foot{display:flex;justify-content:space-between;align-items:center;padding-top:var(--space-4);border-top:var(--border-width) solid var(--color-border);font-size:var(--text-caption-size);color:var(--color-text-muted);white-space:nowrap}
 .picker-foot a{font-size:var(--text-label-size);font-weight:var(--font-weight-medium);color:var(--color-text);text-decoration:none}

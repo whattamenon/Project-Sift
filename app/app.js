@@ -152,7 +152,7 @@ function dayView() {
     + `<input class="inbox dayline" type="text" placeholder="How was your day?" aria-label="How was your day?" value="${E(dd.line || '')}" data-act="dayline" id="dayline"></main>`;
   const cm = calMonth;
   const right = '<aside class="col col-side">'
-    + card('Calendar', `<div class="zones"><span>Ontario <b data-tz="America/Toronto">${hm('America/Toronto')}</b></span><span>Berlin <b data-tz="Europe/Berlin">${hm('Europe/Berlin')}</b></span></div><div class="divider" role="separator"></div><div class="cal"><div class="cal-head"><span class="cal-month">${MON[parse(cm).getMonth()]} ${parse(cm).getFullYear()}</span><span class="cal-nav"><button class="btn btn-icon btn-sm" type="button" data-act="cal-prev" aria-label="Previous month">${I.left}</button><button class="btn btn-icon btn-sm" type="button" data-act="cal-next" aria-label="Next month">${I.right}</button></span></div>${calGrid(cm)}</div>`, 'calendar')
+    + card('Calendar', `<div class="zones"><span>Ontario <b data-tz="America/Toronto">${hm('America/Toronto')}</b></span><span>Berlin <b data-tz="Europe/Berlin">${hm('Europe/Berlin')}</b></span></div><div class="divider" role="separator"></div><div class="cal"><div class="cal-head"><span class="cal-month">${MON[parse(cm).getMonth()]} ${parse(cm).getFullYear()}</span><span class="cal-nav">${cm !== monthStart(today()) ? `<button class="btn btn-text-sm" type="button" data-act="cal-today" aria-keyshortcuts="T" title="Back to this month (T)">Today</button>` : ''}<button class="btn btn-icon btn-sm" type="button" data-act="cal-prev" aria-label="Previous month">${I.left}</button><button class="btn btn-icon btn-sm" type="button" data-act="cal-next" aria-label="Next month">${I.right}</button></span></div>${calGrid(cm)}</div>`, 'calendar')
     + card('Someday', taskList(S.tasks.filter(t => !t.date).sort((a, b) => a.order - b.order), { someday: true, add: false }), 'someday')
     + `<details class="card card-sticky" open data-fold="sticky"><summary class="card-head"><span>Sticky note</span>${I.chev}</summary><div class="card-body"><textarea aria-label="Sticky note" placeholder="Anything to keep for today" data-act="sticky" id="sticky">${E(dd.sticky || '')}</textarea></div></details></aside>`;
   return `<div class="day-cols">${left}${main}${right}</div>`;
@@ -299,6 +299,7 @@ function onClick(e) {
   else if (a === 'prev' || a === 'next') { const k = a === 'prev' ? -1 : 1; go(R.view, R.view === 'day' ? add(R.date, k) : R.view === 'week' ? add(R.date, 7 * k) : addMonths(R.date, k)); }
   else if (a === 'pick-head') openPicker(b, R.view === 'month' ? R.date : R.date, d => go(R.view, d));
   else if (a === 'cal-prev' || a === 'cal-next') { calMonth = addMonths(calMonth, a === 'cal-prev' ? -1 : 1); render(); $(`[data-act="${a}"]`).focus(); }
+  else if (a === 'cal-today') { calMonth = monthStart(today()); render(); const x = $('[data-act="cal-next"]'); if (x) x.focus(); }
   else if (a === 'open-add') openAdd();
   else if (a === 'hl-del') { const w = wk(R.date); w.highlights.splice(+b.dataset.i, 1); save(); render(); }
 }
@@ -388,6 +389,8 @@ function onKey(e) {
   }
   // N opens the Add box when no field has focus
   if ((e.key === 'n' || e.key === 'N') && !e.ctrlKey && !e.metaKey && !e.altKey && !el.closest('input,textarea,select,[contenteditable],dialog')) { e.preventDefault(); openAdd(); }
+  // T goes back to today
+  if ((e.key === 't' || e.key === 'T') && !e.ctrlKey && !e.metaKey && !e.altKey && !el.closest('input,textarea,select,[contenteditable],dialog')) { e.preventDefault(); calMonth = monthStart(today()); if (R.view === 'day' && R.date === today()) render(); else go('day', today()); }
   if (e.key === 'Escape' && pop) { e.preventDefault(); closePop(); }
 }
 // remember which cards and sections are open

@@ -34,6 +34,8 @@
 
 /* App only: dialogs, popover picker, small states. */
 html,body{margin:0;background:var(--color-bg)}
+body{font-family:var(--font-family);font-size:var(--text-body-size);line-height:var(--text-body-line);color:var(--color-text);-webkit-font-smoothing:antialiased}
+.cal-nav{align-items:center}
 body{min-height:100vh}
 .day{max-width:1440px;margin:0 auto}
 dialog.dlg{margin:calc(var(--space-7) * 2) auto 0;position:fixed;inset:0 0 auto 0;font-family:var(--font-family);font-size:var(--text-body-size)}
