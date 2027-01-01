@@ -6,30 +6,32 @@ Names say what a value is for. Components use only these names. The values live 
 
 ## Colour
 
-| Token | Light | Dark | Where it's used | Note |
+| Token | Light | Dark (to check) | Where it's used | Note |
 |---|---|---|---|---|
-| `--color-bg` | `#FFFFFF` | TODO | Root of the day view |  |
-| `--color-surface` | `#F6F6F5` | TODO | Side cards, habit pills |  |
-| `--color-surface-raised` | `#FFFFFF` | TODO | Date picker popover | White with a shadow, so it lifts off the cards |
-| `--color-surface-muted` | `#EFEFED` | TODO | Stuck prompt, selected mood, hover |  |
-| `--color-border` | `#E5E5E3` | TODO | Row dividers, inputs, calendar divider |  |
-| `--color-border-strong` | `#8A8A87` | TODO | Empty checkboxes | Darkened from #A3A3A0 so checkbox edges reach 3:1 on white |
-| `--color-text` | `#1A1A1A` | TODO | Tasks, headings, numbers |  |
-| `--color-text-muted` | `#5F5F5F` | TODO | Labels, counts, section titles |  |
-| `--color-text-subtle` | `#767674` | TODO | Input placeholders | 4.5:1 on white |
-| `--color-action` | `#1A1A1A` | TODO | Today tab, + Add anything, today marker |  |
-| `--color-on-action` | `#F6F6F5` | TODO | Button labels, today's number |  |
-| `--color-accent` | `#4F7A5C` | TODO | Ticked tasks and habits |  |
-| `--color-on-accent` | `#FFFFFF` | TODO | Tick inside done boxes |  |
-| `--color-accent-soft` | `#E8F0EA` | TODO | Kept for later |  |
-| `--color-sticky` | `#F6E9C4` | TODO | Sticky note card | Stays yellow in dark mode |
-| `--color-sticky-text` | `#23211D` | TODO | Sticky note text |  |
-| `--color-sticky-muted` | `#5E5A52` | TODO | Sticky note card title |  |
-| `--color-danger` | `#B3261E` | TODO | Delete icon on hover |  |
-| `--color-status-good` | `#4F7A5C` | TODO | Check-in word when a value meets the goal | Same green as the accent |
-| `--color-status-ok` | `#9A6410` | TODO | Check-in word in the middle band | Calm amber, 4.6:1 on cards |
-| `--color-status-bad` | `#B4493F` | TODO | Check-in word below the goal | Softer than the delete red |
-| `--color-focus` | `#4F7A5C` | TODO | Keyboard focus outline, 2px |  |
+| `--color-bg` | `#FFFFFF` | `#161615` | Root of the day view |  |
+| `--color-surface` | `#F6F6F5` | `#1F1F1E` | Side cards, habit pills |  |
+| `--color-surface-raised` | `#FFFFFF` | `#2A2A28` | Date picker popover | White with a shadow, so it lifts off the cards |
+| `--color-surface-muted` | `#EFEFED` | `#2C2C2A` | Stuck prompt, selected mood, hover |  |
+| `--color-border` | `#E5E5E3` | `#353533` | Row dividers, inputs, calendar divider |  |
+| `--color-border-strong` | `#8A8A87` | `#7C7C78` | Empty checkboxes | Darkened from #A3A3A0 so checkbox edges reach 3:1 on white |
+| `--color-text` | `#1A1A1A` | `#EDEDEA` | Tasks, headings, numbers |  |
+| `--color-text-muted` | `#5F5F5F` | `#ABABA6` | Labels, counts, section titles |  |
+| `--color-text-subtle` | `#767674` | `#93938E` | Input placeholders | 4.5:1 on white |
+| `--color-action` | `#1A1A1A` | `#EDEDEA` | Today tab, + Add anything, today marker |  |
+| `--color-on-action` | `#F6F6F5` | `#1A1A1A` | Button labels, today's number |  |
+| `--color-accent` | `#4F7A5C` | `#7FB08E` | Ticked tasks and habits |  |
+| `--color-on-accent` | `#FFFFFF` | `#121A14` | Tick inside done boxes |  |
+| `--color-accent-soft` | `#E8F0EA` | `#22302A` | Kept for later |  |
+| `--color-sticky` | `#F6E9C4` | `#E6D49E` | Sticky note card | Stays yellow in dark mode |
+| `--color-sticky-text` | `#23211D` | `#23211D` | Sticky note text |  |
+| `--color-sticky-muted` | `#5E5A52` | `#5A5446` | Sticky note card title |  |
+| `--color-danger` | `#B3261E` | `#F0877C` | Delete icon on hover |  |
+| `--color-status-good` | `#4F7A5C` | `#8CC29C` | Check-in word when a value meets the goal | Same green as the accent |
+| `--color-status-ok` | `#9A6410` | `#DDB05A` | Check-in word in the middle band | Calm amber, 4.6:1 on cards |
+| `--color-status-bad` | `#B4493F` | `#EE9384` | Check-in word below the goal | Softer than the delete red |
+| `--color-focus` | `#4F7A5C` | `#8CC29C` | Keyboard focus outline, 2px |  |
+
+Dark values are a first draft for Sid to check: warm near-black, not pure black, every text pair at 4.5:1 or more and every control edge at 3:1 or more. The sticky note stays yellow. The popover shadow is darker in dark mode.
 
 ## Spacing
 

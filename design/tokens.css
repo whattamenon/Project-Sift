@@ -1,6 +1,6 @@
 /* Project Sift design tokens, first draft (2027-01-01), approved by Sid.
  * Taken from the day view in H1 Clean white. Names say what a value is for, not what it looks like.
- * Dark mode is for later: each colour has a TODO in design/tokens.md. */
+ * Dark values (first draft, to check) sit under [data-theme="dark"], and follow the system setting unless a page sets data-theme="light". */
 
 :root {
   /* Colour */
@@ -76,4 +76,59 @@
 
   /* Shadow */
   --shadow-popover: 0 8px 24px rgba(0, 0, 0, 0.12);
+}
+
+[data-theme="dark"] {
+  --color-bg: #161615;
+  --color-surface: #1F1F1E;
+  --color-surface-raised: #2A2A28;
+  --color-surface-muted: #2C2C2A;
+  --color-border: #353533;
+  --color-border-strong: #7C7C78;
+  --color-text: #EDEDEA;
+  --color-text-muted: #ABABA6;
+  --color-text-subtle: #93938E;
+  --color-action: #EDEDEA;
+  --color-on-action: #1A1A1A;
+  --color-accent: #7FB08E;
+  --color-on-accent: #121A14;
+  --color-accent-soft: #22302A;
+  --color-sticky: #E6D49E;
+  --color-sticky-text: #23211D;
+  --color-sticky-muted: #5A5446;
+  --color-danger: #F0877C;
+  --color-status-good: #8CC29C;
+  --color-status-ok: #DDB05A;
+  --color-status-bad: #EE9384;
+  --color-focus: #8CC29C;
+  --shadow-popover: 0 8px 24px rgba(0,0,0,0.5);
+  color-scheme: dark;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --color-bg: #161615;
+    --color-surface: #1F1F1E;
+    --color-surface-raised: #2A2A28;
+    --color-surface-muted: #2C2C2A;
+    --color-border: #353533;
+    --color-border-strong: #7C7C78;
+    --color-text: #EDEDEA;
+    --color-text-muted: #ABABA6;
+    --color-text-subtle: #93938E;
+    --color-action: #EDEDEA;
+    --color-on-action: #1A1A1A;
+    --color-accent: #7FB08E;
+    --color-on-accent: #121A14;
+    --color-accent-soft: #22302A;
+    --color-sticky: #E6D49E;
+    --color-sticky-text: #23211D;
+    --color-sticky-muted: #5A5446;
+    --color-danger: #F0877C;
+    --color-status-good: #8CC29C;
+    --color-status-ok: #DDB05A;
+    --color-status-bad: #EE9384;
+    --color-focus: #8CC29C;
+    --shadow-popover: 0 8px 24px rgba(0,0,0,0.5);
+    color-scheme: dark;
+  }
 }
