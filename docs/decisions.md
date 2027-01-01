@@ -2,6 +2,10 @@
 
 Newest first. Each entry: date, decision, and why or who said it.
 
+## 2027-01-01: +1 on goals
+
+Sid picked a +1 button on each goal row (his words: "Maybe add +1 on goals"). Tasks can still link to a goal from the Add box. Both add up in the count.
+
 ## 2027-01-01, foundations
 
 - Field rules (Sid: "I should not be able to put in text inside the wake time field. It should only be 4 digits and it should be in the time format. Even for sleep, no more than 3 digits."): wake takes 4 digits and shows them as hh:mm, 00:00 to 23:59; sleep takes 0 to 100; steps take up to 6 digits, with the Steps column widened to fit them (Sid wants 6); weight takes up to 3 digits and one decimal. Anything else is blocked as it's typed, with a short hint under the field.

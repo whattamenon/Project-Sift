@@ -82,7 +82,8 @@ const cbx = (done, label, attrs = '') => `<label class="cbx"><input type="checkb
 const card = (title, body, id) => `<details class="card"${fold(id, true) ? ' open' : ''} data-fold="${id}"><summary class="card-head"><span>${E(title)}</span>${I.chev}</summary><div class="card-body">${body}</div></details>`;
 const csec = (title, body, meta, id, open = true) => `<details class="collapse"${fold(id, open) ? ' open' : ''} data-fold="${id}"><summary><h2>${title}</h2><span class="collapse-meta">${E(meta)}${I.chev}</span></summary><div class="collapse-body">${body}</div></details>`;
 const fold = (id, dflt) => (S.meta.fold && id in S.meta.fold) ? S.meta.fold[id] : dflt;
-const goalRow = (n, c) => `<div class="goal"><span class="goal-name" title="${E(n)}">${E(n)}</span><span class="goal-count">${E(c)}</span></div>`;
+const goalRow = (n, c, id) => `<div class="goal"><span class="goal-name" title="${E(n)}">${E(n)}</span><span class="goal-count" id="gc-${id || ''}">${E(c)}</span>`
+  + (id ? `<button class="btn goal-plus" type="button" data-act="goal-plus" data-goal="${id}" aria-label="Add 1 to ${E(n)}" title="Add 1">+1</button>` : '') + '</div>';
 const rows = list => list.join('<div class="divider" role="separator"></div>');
 const seg = (name, opts, val, label = '', cls = '') => `<div class="seg${cls ? ' ' + cls : ''}" role="radiogroup"${label ? ` aria-label="${E(label)}"` : ''}>` + opts.map(([t, v, c]) => `<label><input type="radio" name="${name}" value="${v}"${c ? ` class="${c}"` : ''}${v === val ? ' checked' : ''}>${E(t)}</label>`).join('') + '</div>';
 
@@ -146,7 +147,7 @@ function dayView() {
   const hOn = habits.filter(h => S.dayHabit[h.id + '|' + d]).length;
   const pills = habits.length ? '<div class="pills">' + habits.map(h => { const on = !!S.dayHabit[h.id + '|' + d]; return `<label class="pill${on ? ' is-on' : ''}"><span class="cbx"><input type="checkbox" data-act="pill" data-id="${h.id}" id="pill-${h.id}"${on ? ' checked' : ''}><span class="cbx-box">${I.tick}</span></span><span>${E(h.name)}</span></label>`; }).join('') + '</div>' : '<p class="card-sub is-empty">No habits for today. Add one with Add anything.</p>';
   const gw = goalsFor('week', weekStart(d)), gm = goalsFor('month', monthStart(d));
-  const col = (h, gs, none) => `<div class="pair-col"><h3>${h}</h3>` + (gs.length ? rows(gs.map(g => goalRow(g.name, goalText(g)))) : `<p class="card-sub is-empty">${none}</p>`) + '</div>';
+  const col = (h, gs, none) => `<div class="pair-col"><h3>${h}</h3>` + (gs.length ? rows(gs.map(g => goalRow(g.name, goalText(g), g.id))) : `<p class="card-sub is-empty">${none}</p>`) + '</div>';
   const isToday = d === today();
   const main = `<main class="col col-main"><h1 class="headline">${long(d)}${isToday ? ` <time data-clock>${hm()}</time>` : ''}</h1>`
     + csec(isToday ? 'Today' : 'Tasks', taskList(list, { date: d }) + stuckHtml, list.length ? `${done} of ${list.length} done` : '', 'today')
@@ -206,7 +207,7 @@ function weekView() {
   const desc = w.description || '';
   const main = `<main class="col col-main"><h1 class="headline">Week of ${dm(ws).replace(/ (\w+)$/, (m, x) => ' ' + MON.find(n => n.startsWith(x)))}</h1>`
     + csec('Habits', grid, S.habits.length ? `${A} of ${B} this week` : '', 'w-habits')
-    + csec('Goals', gw.length ? rows(gw.map(g => goalRow(g.name, goalText(g)))) : '<p class="card-sub is-empty">No goals this week.</p>', `${gw.length} this week`, 'w-goals')
+    + csec('Goals', gw.length ? rows(gw.map(g => goalRow(g.name, goalText(g), g.id))) : '<p class="card-sub is-empty">No goals this week.</p>', `${gw.length} this week`, 'w-goals')
     + csec('Tasks by day', `<div class="week-days">${days}</div>`, wt.length ? `${wt.length} task${wt.length !== 1 ? 's' : ''}, ${wt.filter(x => x.done).length} done, ${wt.filter(stuck).length} stuck` : '', 'w-tasks', false)
     + csec('Highlights', items, hl.length ? String(hl.length) : '', 'w-hl')
     + csec('Describe your week', `<textarea id="wk-desc" class="notefield" maxlength="280" placeholder="A few lines on how the week went" aria-label="Describe your week" aria-describedby="wk-desc-n" data-act="wdesc">${E(desc)}</textarea><p class="notefield-foot" id="wk-desc-n">${desc.length} of 280</p>`, '', 'w-desc')
@@ -234,7 +235,7 @@ function monthView() {
   const grp = (h, l) => `<div class="pair-col"><h3>${h}</h3>${rows(l.map(x => goalRow(x.title, short(x.due))))}</div>`;
   const dueBody = due.length ? [soon.length ? grp('This week', soon) : '', later.length ? grp('Later this month', later) : ''].filter(Boolean).join('<div class="divider" role="separator"></div>') : '<p class="card-sub is-empty">Nothing due this month.</p>';
   const main = `<main class="col col-main month-main"><h1 class="headline">${MON[parse(m).getMonth()]} ${parse(m).getFullYear()}</h1><div class="mgrid">${cells}</div>`
-    + csec('Goals', gm.length ? rows(gm.map(g => goalRow(g.name, goalText(g)))) : '<p class="card-sub is-empty">No goals this month.</p>', `${gm.length} this month`, 'm-goals') + '</main>';
+    + csec('Goals', gm.length ? rows(gm.map(g => goalRow(g.name, goalText(g), g.id))) : '<p class="card-sub is-empty">No goals this month.</p>', `${gm.length} this month`, 'm-goals') + '</main>';
   return `<div class="day-cols two-r">${main}<aside class="col col-side">${card('Due this month', dueBody, 'due')}</aside></div>`;
 }
 
@@ -295,6 +296,12 @@ document.addEventListener('change', e => {
 function onClick(e) {
   const b = e.target.closest('[data-act]'); if (!b || b.tagName === 'INPUT' || b.tagName === 'TEXTAREA') return;
   const a = b.dataset.act, row = b.closest('[data-task]'), t = row && task(row.dataset.task);
+  if (a === 'goal-plus') {
+    const g = S.goals.find(x => x.id === b.dataset.goal); if (!g) return;
+    g.manual = (g.manual || 0) + 1; save(); render();
+    toast(`${g.name}: ${goalText(g)}`, () => { g.manual = Math.max(0, (g.manual || 0) - 1); save(); render(); toast(`${g.name}: ${goalText(g)}`); });
+    return;
+  }
   if (a === 'tomorrow' && t) { if (t.date) moveTask(t, add(t.date < today() ? today() : t.date, 1), true); else moveTask(t, add(today(), 1), false); save(); render(); }
   else if (a === 'delete' && t) { S.tasks = S.tasks.filter(x => x !== t); save(); render(); }
   else if (a === 'stuck-delete') { S.tasks = S.tasks.filter(x => x.id !== b.dataset.id); save(); render(); }
@@ -412,10 +419,12 @@ document.addEventListener('dragend', () => { drag = null; $$('.is-dragging,.is-d
 
 // ---------- confirmation after an add ----------
 let toastT;
-function toast(msg) {
+function toast(msg, undo) {
   let t = document.getElementById('toast');
   if (!t) { t = document.createElement('div'); t.id = 'toast'; t.className = 'toast'; t.setAttribute('role', 'status'); t.setAttribute('aria-live', 'polite'); document.body.appendChild(t); }
-  t.textContent = msg; t.classList.add('is-on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('is-on'), 3500);
+  t.textContent = msg;
+  if (undo) { const u = document.createElement('button'); u.type = 'button'; u.className = 'toast-undo'; u.textContent = 'Undo'; u.onclick = () => { clearTimeout(toastT); t.classList.remove('is-on'); undo(); }; t.appendChild(u); }
+  t.classList.add('is-on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('is-on'), undo ? 6000 : 3500);
 }
 const dayList = ds => ds.length === 7 ? 'every day' : ds.map(i => WDN[i]).join(', ');
 

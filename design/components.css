@@ -61,6 +61,11 @@ button,input,select,textarea{font-family:inherit;font-size:inherit;color:inherit
 .goal{display:flex;align-items:baseline;gap:var(--space-4);height:var(--space-5)}
 .goal-name{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .goal-count{flex:none;white-space:nowrap;font-size:var(--text-label-size);color:var(--color-text-muted);font-variant-numeric:tabular-nums}
+.goal-plus{flex:none;align-self:center;position:relative;height:var(--space-5);min-width:var(--space-6);margin-left:calc(-1 * var(--space-2));padding:calc(2 * var(--label-optical-offset)) var(--space-2) 0;border-radius:var(--radius-sm);font-size:var(--text-label-size);font-variant-numeric:tabular-nums;color:var(--color-text-muted);visibility:hidden}
+.goal-plus::after{content:'';position:absolute;inset:calc(-1 * var(--space-2)) 0}
+.goal-plus:hover{color:var(--color-text);background:var(--color-surface-muted)}
+.goal:hover .goal-plus,.goal:focus-within .goal-plus{visibility:visible}
+@media(hover:none){.goal-plus{visibility:visible}}
 .pill{display:inline-flex;align-items:center;gap:var(--space-2);height:var(--size-control);padding:0 var(--space-3);font:var(--font-weight-medium) var(--text-label-size)/var(--line-tight) var(--font-family);border:var(--border-width) solid var(--color-border);border-radius:var(--radius-pill);background:var(--color-surface);white-space:nowrap;cursor:pointer}
 .pill .cbx{width:var(--size-checkbox);height:var(--size-checkbox)}
 .pill>span:last-child{position:relative;top:var(--label-optical-offset)}

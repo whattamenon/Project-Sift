@@ -107,6 +107,7 @@ Counts (Done, Pending, Stuck) and Due this month reuse the goal row: a name on t
 - **Purpose:** one goal in the This week or This month card.
 - **Anatomy:** name on the left, count on the right. No bars or dots.
 - **Variants:** counted ("3 of 5") and open-ended ("6 done").
+- **+1 button:** a small text button after the count adds 1 to the goal's own progress (for goals like "3 sessions" that don't need a task each time). It shows on hover or focus, always on touch, and keeps its space so nothing shifts. A confirmation with Undo follows each tap.
 - **Rules:** one line; the name ends in an ellipsis, the count never wraps and uses tabular figures.
 - **Tokens:** `--space-4` gap, `--text-body-*`, `--text-label-size`, `--color-text-muted`.
 
