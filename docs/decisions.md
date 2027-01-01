@@ -7,6 +7,7 @@ Newest first. Each entry: date, decision, and why or who said it.
 - Look for now: layout H (split: open greeting and Today list in the middle, cards in the side columns) with the H1 Clean white colours and Inter. The paper background is dropped. (Sid: "H1 clean white.")
 - Header shows the date and time instead of a greeting, at 24px. Ontario and Berlin times sit above the calendar, with a divider between them and the month.
 - Today's date in the calendar is a rounded square, not a circle.
+- Goal cards show the goal name and count only. No bars or dots. (Sid: "Dots look ugly as hell", then "Remove the bars. Just show the goals and two out of four or whatever.")
 - Phone is a lighter companion: today's list, habits, check-in and the add box. Week and month views stay on desktop. More can move to the phone later if Sid misses it. (Sid: "I agree.")
 - Light mode first. Dark mode may come someday, so colour tokens are named by role, not by colour, and dark mode can slot in later. (Sid: "I see it wanting it someday.")
 - Font: move off Inter and try something new. Options shown on the design canvas, Sid picks. (Sid: "Try something new.")
