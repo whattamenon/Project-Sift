@@ -47,7 +47,7 @@ The layout and UI may still change (Sid, 2027-01-01), so each component is self-
 
 ## Habit week grid
 
-- **Purpose:** the main section of the week view: every habit by day, its total and the week total.
+- **Purpose:** the main section of the week view, and the only place habits are logged, by hand: every habit by day, its total and the week total. Avoid habits carry a small "Avoid" tag and count like the others; a tick means it was kept.
 - **Anatomy:** a real table: habit names down the side, Mon to Sun across with today's letter in bold, a Total column and a This week row.
 - **Marks:** two styles for Sid to pick from. Ticks: tick on a soft green square for done, a dash for missed, an outlined box for today, blank for days to come. Dots: filled, empty, ringed and dashed. Each mark has its own shape and an accessible name like "Tue missed".
 - **Tokens:** `--size-control` (row), `--size-checkbox` (mark), `--radius-xs`, `--color-accent`, `--color-accent-soft`, `--color-text-subtle`, `--color-border-strong`, `--color-border`.

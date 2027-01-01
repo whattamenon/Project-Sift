@@ -4,6 +4,8 @@ Newest first. Each entry: date, decision, and why or who said it.
 
 ## 2027-01-01, foundations
 
+- Habits have a type, do or avoid. Avoid habits (like No sugar) don't show as pills on the day view; they're checked by hand in the week grid like the others, count in the weekly total and carry a small Avoid tag. The Add box asks for the type. (Sid: "Some habits are also about not doing things. Those dont show up as tasks but can be chacked or unchecked".)
+- Habits: the day view keeps its habit pills, but the habit log is entered only in the week view's grid; the month view reads from the weekly log; habits are no longer linked to goals. (Sid: "Let them stay as habit pills. Log habits only in weekly view. Monthly can take from that. Unlink habits and Goals.") This replaces "Ticking a habit adds to its linked goal" below.
 - Layout rule for every view: tasks and goals sit in the middle column with the other sections; each middle section collapses; the middle column scrolls and the side columns stay in view. (Sid: "Tasks and goals can also come in. The central part will change according to collapsed/opened and scroll while side stays sticky if needed. For all views".)
 - Week tracker to be redesigned; three options built for Sid to pick. (Sid: "Tracker can be redesigned better use skills.")
 - No mini calendar on the week view; other weeks open from the arrows and the date picker. (Sid: "no need for the calendar widget in weekly view I think".) Tracker and task counts sit on the left, week goals on the right.
@@ -19,7 +21,7 @@ Newest first. Each entry: date, decision, and why or who said it.
   - Week counts use the day a task was ticked. ("Day I ticked it")
   - Moving a Someday task onto a day is not a push. ("no")
   - Habits use set days for now. ("set days for now")
-  - Ticking a habit adds to its linked goal. ("yes")
+  - ~~Ticking a habit adds to its linked goal. ("yes")~~ Replaced later the same day: habits and goals are unlinked.
   - Weeks start on Monday. ("Yes")
   - Goals take an optional unit. ("unit, optional")
   - Sid can type progress into a goal by hand. ("yes")

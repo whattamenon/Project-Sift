@@ -130,6 +130,7 @@
 .hgrid col.hg-total{width:calc(var(--size-control) + var(--space-5))}
 .hgrid .hg-total{text-align:right;font-size:var(--text-label-size);color:var(--color-text-muted);font-variant-numeric:tabular-nums;white-space:nowrap}
 .hgrid tfoot td,.hgrid tfoot th{border-bottom:0;font-weight:var(--font-weight-medium);color:var(--color-text)}
+.hg-tag{display:inline-block;margin-left:var(--space-2);padding:0 var(--space-2);border:var(--border-width) solid var(--color-border-strong);border-radius:var(--radius-pill);font-size:var(--text-caption-size);line-height:var(--text-caption-line);font-weight:var(--font-weight-medium);color:var(--color-text-muted);vertical-align:middle}
 .hm{display:inline-flex;align-items:center;justify-content:center;width:var(--size-checkbox);height:var(--size-checkbox);vertical-align:middle}
 .hm svg{display:block}
 /* ticks */

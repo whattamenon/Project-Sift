@@ -7,8 +7,8 @@ Drafted 2027-01-01 from `docs/brief.md` and `docs/decisions.md`. Sid answered ev
 The planner keeps six kinds of things.
 
 - **Tasks** are the things to do. A task sits on a day, or on no day at all, which puts it in Someday. It can have a due date, it can be pushed to a later day, and after 3 pushes it counts as stuck. It can feed a goal, but it doesn't have to.
-- **Habits** are things to do regularly. Each day Sid ticks a habit off, and each tick is saved, which gives the weekly total ("19 of 28") and the dot rows.
-- **Goals** are broad areas for a week or a month. A goal can have a number to reach, with an optional unit like km or pages, or be open-ended, which shows a count. Progress comes from linked tasks, linked habit ticks and numbers Sid types in himself. A week goal can sit under a month goal.
+- **Habits** are things to do regularly. The habit log is entered by hand in the week view's habit grid, and that log is the only record of habits, which gives the weekly total ("19 of 28"). The month view reads from it. The day view's habit pills have their own ticks that don't feed the log.
+- **Goals** are broad areas for a week or a month. A goal can have a number to reach, with an optional unit like km or pages, or be open-ended, which shows a count. Progress comes from linked tasks and numbers Sid types in himself. Habits don't feed goals. A week goal can sit under a month goal.
 - **Check-ins** are one per day: wake time, sleep score, steps and mood.
 - **Day entries** are one per day too: the one line for "How was your day?" and the sticky note.
 - **Week entries** are one per week: the weight, the highlights and a short description of the week.
@@ -40,21 +40,30 @@ Stuck isn't stored. It's worked out from `push_count` (3 or more) and `done` (no
 |---|---|---|
 | id | id | |
 | name | text | Required |
+| type | do or avoid | Do: something to do, like Walk 20 minutes. Avoid: something not to do, like No sugar. Avoid habits don't show as pills on the day view; in the week grid a tick means it was kept |
 | frequency | days of the week | Set days the habit is due, like Mon, Wed, Fri. "Every day" is all seven. "3 times a week, any days" is not needed for now |
-| goal_id | goal or empty | Optional link. Each tick adds 1 to the linked goal's progress |
 | order | number | Position in the habits card |
 | archived | yes / no | Stops it showing without losing its history |
 
-### Habit tick
+### Habit log
 
-One row for each day a habit is ticked off.
+The record of habits, entered by hand in the week view's habit grid. One row for each day a habit was done.
 
 | Field | Type | Notes |
 |---|---|---|
 | habit_id | habit | |
-| date | date | One tick per habit per day |
+| date | date | One entry per habit per day |
 
-The weekly total is ticks this week out of the days each habit was due. For example, 4 habits due every day gives "19 of 28".
+The weekly total is entries this week out of the days each habit was due. For example, 4 habits due every day gives "19 of 28". The month view adds up the weeks in that month from this log.
+
+### Day habit check
+
+The ticks on the day view's habit pills. Kept per day for that view only; they don't change the habit log.
+
+| Field | Type | Notes |
+|---|---|---|
+| habit_id | habit | |
+| date | date | One per habit per day |
 
 ### Goal
 
@@ -69,7 +78,7 @@ The weekly total is ticks this week out of the days each habit was due. For exam
 | parent_goal_id | goal or empty | A week goal can sit under a month goal |
 | order | number | Position in its card |
 
-Progress is worked out from three sources in that week or month: done tasks linked to the goal (1 each), ticks of any linked habit (1 each), and progress entries Sid types in himself.
+Progress is worked out from two sources in that week or month: done tasks linked to the goal (1 each) and progress entries Sid types in himself. Habits are not linked to goals.
 
 ### Goal progress entry
 
@@ -120,11 +129,11 @@ Average sleep score and average steps are not stored. They're worked out from th
 
 ## How each screen reads from this
 
-- **Day view (home):** tasks with that date, sorted by `order`; habits due that day with their tick for that date; week and month goals covering that date with their progress; that day's check-in and day entry; Someday = tasks with no date. The stuck prompt shows tasks on that day with 3 or more pushes.
-- **Week view:** the weekly overview, also for past weeks. Habits are the main section: each habit's ticks by day and its total, plus the week total. Tracker: average sleep and steps from the check-ins, and the week's weight. Highlights and the description come from the Week entry. Tasks by day are collapsed by default. Done counts tasks ticked that week (by `done_at`); Pending (includes pushed) and Stuck count undone tasks planned in that week; habit ticks for the week as dot rows with the weekly total; week goals for that week.
-- **Month view:** month goals with their progress; "Due this month" = tasks whose `due_date` falls in that month.
+- **Day view (home):** tasks with that date, sorted by `order`; do habits due that day as pills with their day habit check (not the habit log); avoid habits don't show; week and month goals covering that date with their progress; that day's check-in and day entry; Someday = tasks with no date. The stuck prompt shows tasks on that day with 3 or more pushes.
+- **Week view:** the weekly overview, also for past weeks. Habits are the main section: the habit log, entered here by hand, by day, with each total and the week total. Tracker: average sleep and steps from the check-ins, and the week's weight. Highlights and the description come from the Week entry. Tasks by day are collapsed by default. Done counts tasks ticked that week (by `done_at`); Pending (includes pushed) and Stuck count undone tasks planned in that week; week goals for that week.
+- **Month view:** month goals with their progress; habit figures add up the weekly habit log; "Due this month" = tasks whose `due_date` falls in that month.
 - **Morning sweep:** yesterday's (and older) tasks that aren't done. Today moves them to today and adds 1 to `push_count`. Pick a day moves them to that day and adds 1. Drop deletes the task, so it doesn't show in any count.
-- **Add box:** makes a task, a habit or a goal. A task with no date goes to Someday.
+- **Add box:** makes a task, a habit (with its type, do or avoid) or a goal. A task with no date goes to Someday.
 - **Phone companion:** reads the same data for today's list, habits, the check-in and the add box.
 
 ## Storage
