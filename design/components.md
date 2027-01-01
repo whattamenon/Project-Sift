@@ -72,7 +72,7 @@ The layout and UI may still change (Sid, 2027-01-01), so each component is self-
 ## Week tracker
 
 - **Purpose:** the week's numbers, on the left of the week view. Average sleep and steps are worked out from the check-ins; weight is typed in (kg).
-- **Anatomy:** two tiles, Avg sleep and Avg steps, then a full-width Weight tile with a typed-in value in kg. Each shows an arrow for the change from last week.
+- **Anatomy:** two tiles, Avg sleep and Avg steps, then a full-width Weight tile with a boxed input (44px, border, 8px corners, focus ring, "kg" inside). Each shows an arrow for the change from last week.
 - **Tokens:** `--color-bg` tiles on the card's `--color-surface`, `--radius-md`, `--space-3`, `--text-title-size` for the tile value, `--text-caption-size` for labels and change.
 
 ## Layout rule
