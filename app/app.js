@@ -473,11 +473,12 @@ ${gopts.length ? '' : '<!--'}<div class="add-row"><label class="add-label" for="
 <div class="add-rows add-panel p-goal"><div class="add-row" role="group" aria-labelledby="ad-f"><span class="add-label" id="ad-f">For</span>${seg('for', [['This week', 'week'], ['This month', 'month']], 'week')}</div>
 <div class="add-row"><label class="add-label" for="ad-tg">Target</label><div class="add-pair"><label class="inbox" for="ad-tg"><input id="ad-tg" name="target" type="text" inputmode="numeric" placeholder="Number, like 4" aria-describedby="ad-tgh"></label><label class="inbox" for="ad-un"><input id="ad-un" name="unit" type="text" placeholder="Unit, like books" aria-label="Unit"></label></div></div></div>
 <p class="dlg-err app-note" role="alert" hidden></p>
-<div class="dlg-foot"><span class="dlg-hint"><span class="add-hint h-task" data-when-hint>Someday means no date.</span><span class="add-hint h-habit">Avoid habits are ticked in the week grid.</span><span class="add-hint h-goal" id="ad-tgh">No target? It shows a count instead.</span></span><button class="btn btn-primary add-go go-task" type="submit">Add task</button><button class="btn btn-primary add-go go-habit" type="submit">Add habit</button><button class="btn btn-primary add-go go-goal" type="submit">Add goal</button></div></form>`);
+<div class="dlg-foot"><span class="dlg-hint"><span class="add-hint h-task" data-when-hint>Someday means no date.</span><span class="add-hint h-habit" data-type-hint>Shows as a pill on its days.</span><span class="add-hint h-goal" id="ad-tgh">No target? It shows a count instead.</span></span><button class="btn btn-primary add-go go-task" type="submit">Add task</button><button class="btn btn-primary add-go go-habit" type="submit">Add habit</button><button class="btn btn-primary add-go go-goal" type="submit">Add goal</button></div></form>`);
   d.setAttribute('aria-label', 'Add');
   const f = d.querySelector('form'), hint = d.querySelector('[data-when-hint]');
   f.title.focus();
   d.addEventListener('change', e => {
+    if (e.target.name === 'type') d.querySelector('[data-type-hint]').textContent = e.target.value === 'avoid' ? 'Avoid habits are ticked in the week grid.' : 'Shows as a pill on its days.';
     if (e.target.name === 'when') {
       if (e.target.value === 'pick') openPicker(e.target.closest('label'), when || add(t, 1), day => { when = day; hint.textContent = `Goes on ${short(day)}.`; }, d);
       else { when = null; hint.textContent = 'Someday means no date.'; }
