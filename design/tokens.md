@@ -90,7 +90,8 @@ Inter, weights 400, 500 and 600. Numbers use tabular figures.
 | Token | Value | Where it's used |
 |---|---|---|
 | `--opacity-disabled` | 0.4 | Disabled buttons and switches |
-| `--duration-fast` | 150ms | Switch thumb; off with Reduce Motion |
+| `--duration-fast` | 150ms | Switch thumb and press feedback; off with Reduce Motion |
+| `--press-scale` | 0.97 | Buttons, pills and mood faces while pressed; off with Reduce Motion |
 
 ## Shadow
 

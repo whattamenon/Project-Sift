@@ -80,7 +80,8 @@
 
   /* State and motion */
   --opacity-disabled: 0.4;
-  --duration-fast: 150ms; /* Switch thumb */
+  --duration-fast: 150ms; /* Switch thumb, press */
+  --press-scale: 0.97; /* Buttons and pills shrink this much while pressed */
 
   /* Shadow */
   --shadow-popover: 0 8px 24px rgba(0, 0, 0, 0.12);

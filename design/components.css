@@ -15,6 +15,13 @@
 .btn-outline{border-color:var(--color-border);color:var(--color-text)}
 .btn-sm{width:var(--size-control-sm);height:var(--size-control-sm);border-radius:var(--radius-sm)}
 .btn-danger:hover:not(:disabled),.btn-danger.is-hover{color:var(--color-danger)}
+.btn,.navpill,.pill,.face{transition:transform var(--duration-fast) ease}
+.btn:active:not(:disabled),.navpill:active,.pill:active,.face:active{transform:scale(var(--press-scale))}
+@media(prefers-reduced-motion:reduce){.btn,.navpill,.pill,.face{transition:none}.btn:active:not(:disabled),.navpill:active,.pill:active,.face:active{transform:none}}
+.empty{display:none;align-items:center;height:var(--size-row);padding-left:calc(var(--space-4) + var(--size-control) + 2 * var(--space-1));border-bottom:var(--border-width) solid var(--color-border);color:var(--color-text-muted);font-size:var(--text-body-size);white-space:nowrap}
+.list-nohandle .empty{padding-left:calc(var(--size-control) + var(--space-1))}
+.list:not(:has(.task)) .empty-none{display:flex}
+.list:has(.task):not(:has(.task .cbx input:not(:checked))) .empty-done{display:flex}
 .btn,.navpill,.switch,.pill,.cbx,.face,.cal-day,.card-head,.task-handle,.dpick>summary{-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
 .switch{position:relative;display:inline-flex;align-items:center;height:var(--size-control);cursor:pointer}
 .switch input{position:absolute;inset:0;margin:0;opacity:0;cursor:pointer}

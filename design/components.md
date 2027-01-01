@@ -10,7 +10,7 @@ The layout and UI may still change (Sid, 2027-01-01), so each component is self-
 - **Anatomy:** label, icon or both; one row, never wraps.
 - **Kinds:** primary (main action, like Add anything), secondary (outlined, like Drop), ghost (no border, like the date), nav pill (Today, Week, Month; 36px), icon only (tomorrow, delete, arrows).
 - **Centring:** the label sits in a flex box, centred both ways, with line height 1. That puts Inter's capitals in the exact middle, which still reads slightly high, so labels move down by `--label-optical-offset` (1px). Icon-only buttons stay geometric. Side padding is equal. Arrows and the plus are drawn icons, not text characters, because characters like ‹ › sit low.
-- **States:** default, hover, focus, disabled.
+- **States:** default, hover, pressed (shrinks to `--press-scale`, not with Reduce Motion), focus, disabled.
 - **Tokens:** `--size-control` (44), `--size-control-sm` (32, calendar arrows), `--space-4` side padding, `--radius-pill`, `--radius-sm` on small icon buttons, `--text-label-*`, `--color-action`, `--color-on-action`, `--color-border`, `--color-surface-muted` (hover), `--color-danger` (delete hover), `--color-focus`, `--focus-width`.
 
 ## Theme switch
@@ -34,8 +34,16 @@ The layout and UI may still change (Sid, 2027-01-01), so each component is self-
 - **Purpose:** one task in the Today list.
 - **Anatomy:** drag handle, checkbox, title, then tomorrow and delete icon buttons on the right.
 - **States:** unchecked, checked (muted and struck through, following the checkbox itself), hover (quiet fill, icons show), keyboard focus (icons show), long title (one line, ends in an ellipsis, full text on hover).
+- **Keyboard:** Alt+↑ and Alt+↓ move the focused task up or down, and screen readers hear "moved up" or "moved down". The drag handle says so on hover.
 - **Options:** a tag after the title, like "Moved 3 times"; no drag handle, for lists that aren't reordered (Someday). The hover icons take no space until they show, so titles get the full width.
 - **Tokens:** `--size-row` (52), `--space-1`, `--color-border` (row line), `--color-surface-muted`, `--radius-sm`, `--color-text-muted`, `--text-body-*`.
+
+## Empty states
+
+- **Purpose:** one quiet line where a list has nothing to show, so it never looks broken.
+- **Copy:** no tasks: "Nothing planned yet." Every task ticked: "All done for today." Empty Someday: "Nothing for someday yet."
+- **Behaviour:** shows by itself from what's in the list; untick a task and "All done" goes away.
+- **Tokens:** `--size-row`, `--color-text-muted`, `--color-border`, `--text-body-size`; indented to line up with task titles.
 
 ## Add a task
 
