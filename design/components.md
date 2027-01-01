@@ -65,8 +65,21 @@ The layout and UI may still change (Sid, 2027-01-01), so each component is self-
 
 ## Collapsible section
 
-- **Purpose:** a section that starts closed, like Tasks by day on the week view.
-- **Anatomy:** a heading, a short summary ("10 tasks, 6 done") and a chevron; the heading row is the toggle.
+- **Purpose:** every section in the middle column of each view (Today, Habits, Goals, Tasks by day, Highlights, Describe your week, Due this month). Open by default, except Tasks by day on the week view.
+- **Anatomy:** a heading, a short summary on the right ("10 tasks, 6 done, 1 stuck") and a chevron; the whole heading row is the toggle, with a line under the section.
+- **Keyboard and screen readers:** built on the native details element, so Tab reaches the heading, Enter or Space opens and closes it, and its open or closed state is announced.
+
+## Week tracker
+
+- **Purpose:** the week's numbers, on the left of the week view. Average sleep and steps are worked out from the check-ins; weight is typed in (kg).
+- **Options for Sid:** A rows with icons, B two tiles with the change from last week (built), C one sentence. All three are on the canvas.
+- **Tokens:** `--color-bg` tiles on the card's `--color-surface`, `--radius-md`, `--space-3`, `--text-title-size` for the tile value, `--text-caption-size` for labels and change.
+
+## Layout rule
+
+Every view has a middle column of collapsible sections that grows and shrinks with what's open and scrolls with the page. Side columns stay in view while the middle scrolls (sticky). Day has both sides, week has the left side only, month has none.
+
+On touch screens, the hover-only icons on task and highlight rows (tomorrow, delete) always show, since there's no hover.
 
 ## Week day
 
