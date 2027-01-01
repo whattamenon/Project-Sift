@@ -8,6 +8,8 @@ Newest first. Each entry: date, decision, and why or who said it.
 - Light mode first. Dark mode may come someday, so colour tokens are named by role, not by colour, and dark mode can slot in later. (Sid: "I see it wanting it someday.")
 - Font: move off Inter and try something new. Options shown on the design canvas, Sid picks. (Sid: "Try something new.")
 - Font: Inter for now, after seeing the options. (Sid: "Let's stick to inter for now.")
+- Task rows: drag handle on the left. Tomorrow, a "..." menu with Pick a day, and delete sit on the right and show only on hover or keyboard focus. Tomorrow counts as a push. (Sid: "Only show delete icon on hover", then "Add it" to the Tomorrow button.)
+- Stuck prompt for a task already in today offers only Pick a day or Drop.
 - Accessibility: WCAG AA contrast and full keyboard use on desktop. (Sid: "Yeah, that's fine.")
 - Data model drafted in `docs/data-model.md`. Items marked "to confirm" are still open.
 
