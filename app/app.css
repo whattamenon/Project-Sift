@@ -52,6 +52,10 @@ dialog.dlg::backdrop{background:var(--color-scrim,rgba(26,26,26,.32))}
 .pair-col .card-sub.is-empty{display:flex;align-items:center;min-height:var(--space-5)}
 .chip-word{white-space:nowrap}
 .field .chip-word.is-hint,.trk-tile .trk-tile-delta.is-hint{color:var(--color-text-muted);font-weight:var(--font-weight-medium)}
+.cal-month{white-space:nowrap}
+.toast{position:fixed;left:50%;bottom:var(--space-6);z-index:30;transform:translate(-50%,var(--space-3));opacity:0;pointer-events:none;max-width:calc(100% - 2 * var(--space-5));padding:var(--space-3) var(--space-5);border-radius:var(--radius-pill);background:var(--color-action);color:var(--color-on-action);font:var(--font-weight-medium) var(--text-label-size)/var(--text-label-line) var(--font-family);box-shadow:var(--shadow-popover);white-space:nowrap;transition:opacity var(--duration-fast) ease,transform var(--duration-fast) ease}
+.toast.is-on{opacity:1;transform:translate(-50%,0)}
+@media (prefers-reduced-motion:reduce){.toast{transition:none}}
 .app-note{font-size:var(--text-caption-size);line-height:var(--text-caption-line);color:var(--color-text-muted)}
 .task[draggable=true]{cursor:default}
 .task.is-dragging{opacity:.4}

@@ -152,7 +152,7 @@ function dayView() {
     + `<input class="inbox dayline" type="text" placeholder="How was your day?" aria-label="How was your day?" value="${E(dd.line || '')}" data-act="dayline" id="dayline"></main>`;
   const cm = calMonth;
   const right = '<aside class="col col-side">'
-    + card('Calendar', `<div class="zones"><span>Ontario <b data-tz="America/Toronto">${hm('America/Toronto')}</b></span><span>Berlin <b data-tz="Europe/Berlin">${hm('Europe/Berlin')}</b></span></div><div class="divider" role="separator"></div><div class="cal"><div class="cal-head"><span class="cal-month">${MON[parse(cm).getMonth()]} ${parse(cm).getFullYear()}</span><span class="cal-nav">${cm !== monthStart(today()) ? `<button class="btn btn-text-sm" type="button" data-act="cal-today" aria-keyshortcuts="T" title="Back to this month (T)">Today</button>` : ''}<button class="btn btn-icon btn-sm" type="button" data-act="cal-prev" aria-label="Previous month">${I.left}</button><button class="btn btn-icon btn-sm" type="button" data-act="cal-next" aria-label="Next month">${I.right}</button></span></div>${calGrid(cm)}</div>`, 'calendar')
+    + card('Calendar', `<div class="zones"><span>Ontario <b data-tz="America/Toronto">${hm('America/Toronto')}</b></span><span>Berlin <b data-tz="Europe/Berlin">${hm('Europe/Berlin')}</b></span></div><div class="divider" role="separator"></div><div class="cal"><div class="cal-head"><span class="cal-month">${cm !== monthStart(today()) ? MON[parse(cm).getMonth()].slice(0, 3) : MON[parse(cm).getMonth()]} ${parse(cm).getFullYear()}</span><span class="cal-nav">${cm !== monthStart(today()) ? `<button class="btn btn-text-sm" type="button" data-act="cal-today" aria-keyshortcuts="T" title="Back to this month (T)">Today</button>` : ''}<button class="btn btn-icon btn-sm" type="button" data-act="cal-prev" aria-label="Previous month">${I.left}</button><button class="btn btn-icon btn-sm" type="button" data-act="cal-next" aria-label="Next month">${I.right}</button></span></div>${calGrid(cm)}</div>`, 'calendar')
     + card('Someday', taskList(S.tasks.filter(t => !t.date).sort((a, b) => a.order - b.order), { someday: true, add: false }), 'someday')
     + `<details class="card card-sticky" open data-fold="sticky"><summary class="card-head"><span>Sticky note</span>${I.chev}</summary><div class="card-body"><textarea aria-label="Sticky note" placeholder="Anything to keep for today" data-act="sticky" id="sticky">${E(dd.sticky || '')}</textarea></div></details></aside>`;
   return `<div class="day-cols">${left}${main}${right}</div>`;
@@ -407,6 +407,15 @@ document.addEventListener('drop', e => {
 });
 document.addEventListener('dragend', () => { drag = null; $$('.is-dragging,.is-drop-above,.is-drop-below').forEach(x => x.classList.remove('is-dragging', 'is-drop-above', 'is-drop-below')); });
 
+// ---------- confirmation after an add ----------
+let toastT;
+function toast(msg) {
+  let t = document.getElementById('toast');
+  if (!t) { t = document.createElement('div'); t.id = 'toast'; t.className = 'toast'; t.setAttribute('role', 'status'); t.setAttribute('aria-live', 'polite'); document.body.appendChild(t); }
+  t.textContent = msg; t.classList.add('is-on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('is-on'), 3500);
+}
+const dayList = ds => ds.length === 7 ? 'every day' : ds.map(i => WDN[i]).join(', ');
+
 // ---------- dialogs ----------
 function dialog(html, onClose) {
   const d = document.createElement('dialog'); d.className = 'dlg'; d.innerHTML = html;
@@ -479,20 +488,23 @@ ${gopts.length ? '' : '<!--'}<div class="add-row"><label class="add-label" for="
     e.preventDefault();
     const title = f.title.value.trim(), err = d.querySelector('.dlg-err');
     if (!title) { err.textContent = 'Type what you want to add first.'; err.hidden = false; f.title.focus(); return; }
-    const kind = f.kind.value;
+    const kind = f.kind.value; let msg = '';
     if (kind === 'task') {
       const w = f.when.value, date = w === 'today' ? t : w === 'tomorrow' ? add(t, 1) : w === 'pick' ? (when || add(t, 1)) : null;
       S.tasks.push({ id: uid(), title, date, done: false, order: date ? nextOrder(date) : Math.max(0, ...S.tasks.filter(x => !x.date).map(x => x.order + 1)), push_count: 0, goal_id: (f.goal && f.goal.value) || null, due: null, created: t });
+      msg = !date ? 'Added to Someday' : date === t ? 'Added to Today' : `Added to ${short(date)}`;
     } else if (kind === 'habit') {
       const ds = $$('input[name="days"]:checked', f).map(x => +x.value);
       if (!ds.length) { err.textContent = 'Pick at least one day.'; err.hidden = false; return; }
       S.habits.push({ id: uid(), name: title, type: f.type.value, days: ds, created: t });
+      msg = f.type.value === 'avoid' ? 'Added to the week view. Avoid habits are ticked there.' : ds.includes(wdi(t)) ? `Added to Habits. It shows ${dayList(ds)}.` : `Added. It shows on ${dayList(ds)}, not today.`;
     } else {
       const tg = f.target.value.trim(), per = f.for.value;
       if (tg && !(Number(tg) > 0)) { err.textContent = 'The target needs to be a number, like 4.'; err.hidden = false; f.target.focus(); return; }
+      msg = `Added to ${per === 'week' ? "this week's" : "this month's"} goals`;
       S.goals.push({ id: uid(), name: title, period: per, start: per === 'week' ? weekStart(t) : monthStart(t), target: tg ? Number(tg) : null, unit: f.unit.value.trim(), manual: 0 });
     }
-    save(); d.close(); render();
+    save(); d.close(); render(); toast(msg);
   });
 }
 
