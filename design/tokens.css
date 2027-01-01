@@ -12,7 +12,7 @@
   --color-border-strong: #8A8A87; /* Control outlines */
   --color-text: #1A1A1A; /* Main text */
   --color-text-muted: #5F5F5F; /* Secondary text */
-  --color-text-subtle: #767674; /* Placeholders */
+  --color-text-subtle: #6E6E6B; /* Placeholders */
   --color-action: #1A1A1A; /* Primary buttons and today */
   --color-on-action: #F6F6F5; /* Text on action */
   --color-accent: #4F7A5C; /* Done state */
@@ -70,9 +70,16 @@
   --size-control: 44px;
   --size-row: 52px;
   --size-checkbox: 24px;
+  --size-nav: 36px;
+  --size-popover: 296px;
   --border-width: 1px;
   --border-width-control: 1.5px; /* Checkbox outline */
   --focus-width: 2px;
+  --focus-offset: 2px;
+
+  /* State and motion */
+  --opacity-disabled: 0.4;
+  --duration-fast: 150ms; /* Switch thumb */
 
   /* Shadow */
   --shadow-popover: 0 8px 24px rgba(0, 0, 0, 0.12);

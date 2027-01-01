@@ -16,7 +16,7 @@ Names say what a value is for. Components use only these names. The values live 
 | `--color-border-strong` | `#8A8A87` | `#7C7C78` | Empty checkboxes | Darkened from #A3A3A0 so checkbox edges reach 3:1 on white |
 | `--color-text` | `#1A1A1A` | `#EDEDEA` | Tasks, headings, numbers |  |
 | `--color-text-muted` | `#5F5F5F` | `#ABABA6` | Labels, counts, section titles |  |
-| `--color-text-subtle` | `#767674` | `#93938E` | Input placeholders | 4.5:1 on white |
+| `--color-text-subtle` | `#6E6E6B` | `#93938E` | Input placeholders | 4.5:1 on cards (darkened from #767674) |
 | `--color-action` | `#1A1A1A` | `#EDEDEA` | Today tab, + Add anything, today marker |  |
 | `--color-on-action` | `#F6F6F5` | `#1A1A1A` | Button labels, today's number |  |
 | `--color-accent` | `#4F7A5C` | `#7FB08E` | Ticked tasks and habits |  |
@@ -77,9 +77,19 @@ Inter, weights 400, 500 and 600. Numbers use tabular figures.
 | `--size-control` | 44px | Buttons, icon buttons, pills, mood faces, fields |
 | `--size-row` | 52px | Task rows |
 | `--size-checkbox` | 24px | Checkboxes, inside a 44px hit area |
-| `--border-width` | 1px | Hairlines and field outlines |
+| `--size-nav` | 36px | Nav pills (Today, Week, Month) |
+| `--size-popover` | 296px | Date picker width, same as the right column |
+| `--border-width` | 1px | Hairlines and field underlines |
 | `--border-width-control` | 1.5px | Checkbox outline |
 | `--focus-width` | 2px | Focus ring |
+| `--focus-offset` | 2px | Gap between a control and its focus ring |
+
+## State and motion
+
+| Token | Value | Where it's used |
+|---|---|---|
+| `--opacity-disabled` | 0.4 | Disabled buttons and switches |
+| `--duration-fast` | 150ms | Switch thumb; off with Reduce Motion |
 
 ## Shadow
 
