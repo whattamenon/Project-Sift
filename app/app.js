@@ -40,7 +40,10 @@ const task = id => S.tasks.find(t => t.id === id);
 const tasksOn = d => S.tasks.filter(t => t.date === d).sort((a, b) => a.order - b.order);
 const nextOrder = d => Math.max(0, ...S.tasks.filter(t => t.date === d).map(t => t.order + 1));
 const stuck = t => !t.done && t.push_count >= 3;
-const moveTask = (t, d, push) => { if (push) t.push_count = (t.push_count || 0) + 1; t.date = d; t.order = nextOrder(d); };
+// moved keeps the days a task was planned for before, so the week view can show where it went
+const remember = (t, d) => { if (t.date && t.date !== d && !(t.moved ||= []).includes(t.date)) t.moved.push(t.date); };
+const moveTask = (t, d, push) => { if (push) t.push_count = (t.push_count || 0) + 1; remember(t, d); t.date = d; t.order = nextOrder(d); };
+const toSomeday = t => { remember(t, null); t.date = null; t.order = Math.max(0, ...S.tasks.filter(x => !x.date).map(x => x.order + 1)); };
 const day = d => (S.days[d] ||= {});
 const wk = w => (S.weeks[w] ||= { highlights: [] });
 const goalsFor = (period, start) => S.goals.filter(g => g.period === period && g.start === start);
@@ -88,7 +91,8 @@ const rows = list => list.join('<div class="divider" role="separator"></div>');
 const seg = (name, opts, val, label = '', cls = '') => `<div class="seg${cls ? ' ' + cls : ''}" role="radiogroup"${label ? ` aria-label="${E(label)}"` : ''}>` + opts.map(([t, v, c]) => `<label><input type="radio" name="${name}" value="${v}"${c ? ` class="${c}"` : ''}${v === val ? ' checked' : ''}>${E(t)}</label>`).join('') + '</div>';
 
 function taskRow(t, { handle = true, someday = false } = {}) {
-  const tag = stuck(t) ? `<span class="task-tag">Moved ${t.push_count} times</span>` : '';
+  const g = t.goal_id && S.goals.find(x => x.id === t.goal_id);
+  const tag = (g ? `<span class="task-goal" title="Counts toward ${E(g.name)}">${E(g.name)}</span>` : '') + (stuck(t) ? `<span class="task-tag">Moved ${t.push_count} times</span>` : '');
   return `<div class="task${t.done ? ' is-done' : ''}" data-task="${t.id}"${handle ? ' draggable="true"' : ''}>`
     + (handle ? `<span class="task-handle" role="img" aria-label="Drag to move, or press Alt and the up or down arrow" title="Drag to move, or Alt + ↑/↓">${I.handle}</span>` : '')
     + cbx(t.done, t.title, `data-act="done" id="cb-${t.id}"`)
@@ -105,8 +109,8 @@ function calGrid(month, { picked = '', act = 'cal-day' } = {}) {
   const first = wdi(month), n = daysIn(month), t = today();
   let h = 'MTWTFSS'.split('').map(x => `<span class="cal-wd">${x}</span>`).join('') + '<span></span>'.repeat(first);
   for (let i = 1; i <= n; i++) {
-    const d = month.slice(0, 8) + p2(i), isT = d === t;
-    h += `<a href="${link('day', d)}" class="cal-day${isT ? ' is-today' : ''}${d === picked ? ' is-picked' : ''}"${isT ? ' aria-current="date"' : ''} aria-label="${long(d)}" data-act="${act}" data-date="${d}"><span>${i}</span></a>`;
+    const d = month.slice(0, 8) + p2(i), isT = d === t, has = S.tasks.some(x => x.date === d);
+    h += `<a href="${link('day', d)}" class="cal-day${isT ? ' is-today' : ''}${d === picked ? ' is-picked' : ''}${has ? ' has-tasks' : ''}"${isT ? ' aria-current="date"' : ''} aria-label="${long(d)}${has ? ', has tasks' : ''}" data-act="${act}" data-date="${d}"><span>${i}</span></a>`;
   }
   return `<div class="cal-grid">${h}</div>`;
 }
@@ -202,14 +206,29 @@ function weekView() {
   const grid = hb ? `<table class="hgrid"><colgroup><col>${'<col class="hg-day">'.repeat(7)}<col class="hg-total"></colgroup><thead><tr><th scope="col" class="hg-name">Habit</th>` + [0,1,2,3,4,5,6].map(i => `<th scope="col"${i === ti ? ' class="is-today"' : ''}><abbr title="${WDN[i]} ${dm(add(ws, i))}">${'MTWTFSS'[i]}</abbr></th>`).join('') + `<th scope="col" class="hg-total">Total</th></tr></thead><tbody>${hb}</tbody><tfoot><tr><th scope="row" class="hg-name">This week</th><td colspan="7"></td><td class="hg-total">${A} of ${B}</td></tr></tfoot></table>` : `<p class="card-sub is-empty">${S.habits.length ? 'No habits this week.' : 'No habits yet. Add one with Add anything.'}</p>`;
   const gw = goalsFor('week', ws);
   const all = [0,1,2,3,4,5,6].map(i => add(ws, i)), wt = S.tasks.filter(x => x.date && x.date >= ws && x.date <= all[6]);
-  const days = all.map((d, i) => { const l = tasksOn(d); return `<section class="wday" aria-label="${WDL[i]} ${dm(d)}"><div class="wday-head${d === t ? ' is-today' : ''}"><span>${WDL[i]} ${dm(d)}${d === t ? ' · Today' : ''}</span><span>${l.length} task${l.length !== 1 ? 's' : ''}</span></div><div class="list">${l.length ? l.map(x => taskRow(x, { handle: false })).join('') : '<p class="empty">Nothing planned.</p>'}</div></section>`; }).join('');
+  const movedTo = x => !x.date ? 'Someday' : weekStart(x.date) === ws ? WDN[wdi(x.date)] : short(x.date);
+  const ghosts = d => S.tasks.filter(x => x.date !== d && (x.moved || []).includes(d));
+  const dayName = (d, i) => `${WDL[i]} ${dm(d)}${d === t ? ' · Today' : ''}`;
+  // empty days fold into one line; today always gets its own line
+  let days = '', run = [];
+  const flush = () => { if (!run.length) return; const a = run[0], b = run[run.length - 1];
+    days += `<div class="wday-fold${a === t ? ' is-today' : ''}"><span>${a === b ? dayName(a, wdi(a)) : `${WDL[wdi(a)]} ${dm(a)} to ${WDL[wdi(b)]} ${dm(b)}`}</span><span>Nothing planned</span></div>`; run = []; };
+  all.forEach((d, i) => {
+    const l = tasksOn(d), gh = ghosts(d);
+    if (!l.length && !gh.length) { if (d === t) { flush(); run = [d]; flush(); } else run.push(d); return; }
+    flush();
+    days += `<section class="wday" aria-label="${WDL[i]} ${dm(d)}"><div class="wday-head${d === t ? ' is-today' : ''}"><span>${dayName(d, i)}</span><span>${l.length} task${l.length !== 1 ? 's' : ''}</span></div><div class="list">`
+      + l.map(x => taskRow(x, { handle: false })).join('')
+      + gh.map(x => `<div class="task task-ghost"><span class="task-title" title="${E(x.title)}">${E(x.title)}</span><span class="task-tag">Moved to ${E(movedTo(x))}</span></div>`).join('') + '</div></section>';
+  });
+  flush();
   const hl = w.highlights || [];
   const items = `<div class="list list-items" aria-label="Highlights">` + hl.map((x, i) => `<div class="item"><span class="item-text" title="${E(x)}">${E(x)}</span><span class="item-actions"><button class="btn btn-icon btn-danger" type="button" data-act="hl-del" data-i="${i}" aria-label="Delete ${E(x)}" title="Delete">${I.trash}</button></span></div>`).join('') + `<p class="empty empty-none">No highlights yet.</p><label class="add"><span class="add-icon">${I.plus}</span><input type="text" placeholder="Add a highlight" aria-label="Add a highlight" data-act="hl-add" id="hl-add"></label></div>`;
   const desc = w.description || '';
   const main = `<main class="col col-main"><h1 class="headline">Week of ${dm(ws).replace(/ (\w+)$/, (m, x) => ' ' + MON.find(n => n.startsWith(x)))}</h1>`
     + csec('Habits', grid, hb ? `${A} of ${B} this week` : '', 'w-habits')
     + csec('Goals', gw.length ? rows(gw.map(g => goalRow(g.name, goalText(g), g.id))) : '<p class="card-sub is-empty">No goals this week.</p>', `${gw.length} this week`, 'w-goals')
-    + csec('Tasks by day', `<div class="week-days">${days}</div>`, wt.length ? `${wt.length} task${wt.length !== 1 ? 's' : ''}, ${wt.filter(x => x.done).length} done, ${wt.filter(stuck).length} stuck` : '', 'w-tasks', false)
+    + csec('Tasks by day', `<div class="week-days">${days}</div>`, wt.length ? `${wt.length} task${wt.length !== 1 ? 's' : ''}, ${wt.filter(x => x.done).length} done, ${wt.filter(stuck).length} stuck` : '', 'w-tasks')
     + csec('Highlights', items, hl.length ? String(hl.length) : '', 'w-hl')
     + csec('Describe your week', `<textarea id="wk-desc" class="notefield" maxlength="280" placeholder="A few lines on how the week went" aria-label="Describe your week" aria-describedby="wk-desc-n" data-act="wdesc">${E(desc)}</textarea><p class="notefield-foot" id="wk-desc-n">${desc.length} of 280</p>`, '', 'w-desc')
     + '</main>';
@@ -445,14 +464,15 @@ function maybeSweep() {
   if (!left.length) { S.meta.sweptOn = t; save(); return; }
   const pick = {}; left.forEach(x => pick[x.id] = { how: 'today', date: null });
   const allYesterday = left.every(x => x.date === add(t, -1));
-  const meta = x => { const p = pick[x.id]; if (p.how === 'pick' && p.date) return [`Moves to ${short(p.date)}`, '']; if (stuck(x)) return [`Stuck, moved ${x.push_count} times`, ' is-stuck']; if (x.push_count) return [`Moved ${x.push_count === 1 ? 'once' : x.push_count + ' times'}`, '']; return [x.date === add(t, -1) ? 'From yesterday' : `From ${short(x.date)}`, '']; };
-  const rowsHtml = () => left.map((x, k) => { const [m, c] = meta(x); return `<div class="sweep-row" data-id="${x.id}"><div class="sweep-text"><span class="sweep-name">${E(x.title)}</span><span class="sweep-meta${c}">${E(m)}</span></div>${seg('sw' + k, [['Today', 'today'], ['Pick a day', 'pick'], ['Delete', 'delete']], pick[x.id].how, `${x.title}: where it goes`, 'seg-danger')}</div>`; }).join('');
-  const sum = () => { let a = 0, b = 0, c = 0; left.forEach(x => { const h = pick[x.id].how; if (h === 'today' || (h === 'pick' && !pick[x.id].date)) a++; else if (h === 'pick') b++; else c++; }); return [a && `${a} to today`, b && `${b} to another day`, c && `${c} deleted`].filter(Boolean).join(', '); };
+  const meta = x => { const p = pick[x.id]; if (p.how === 'pick' && p.date) return [`Moves to ${short(p.date)}`, '']; if (p.how === 'someday') return ['Moves to Someday', '']; if (stuck(x)) return [`Stuck, moved ${x.push_count} times`, ' is-stuck']; if (x.push_count) return [`Moved ${x.push_count === 1 ? 'once' : x.push_count + ' times'}`, '']; return [x.date === add(t, -1) ? 'From yesterday' : `From ${short(x.date)}`, '']; };
+  const rowsHtml = () => left.map((x, k) => { const [m, c] = meta(x); return `<div class="sweep-row" data-id="${x.id}"><div class="sweep-text"><span class="sweep-name">${E(x.title)}</span><span class="sweep-meta${c}">${E(m)}</span></div>${seg('sw' + k, [['Today', 'today'], ['Pick a day', 'pick'], ['Someday', 'someday'], ['Delete', 'delete']], pick[x.id].how, `${x.title}: where it goes`, 'seg-danger')}</div>`; }).join('');
+  const sum = () => { let a = 0, b = 0, c = 0, s = 0; left.forEach(x => { const h = pick[x.id].how; if (h === 'today' || (h === 'pick' && !pick[x.id].date)) a++; else if (h === 'pick') b++; else if (h === 'someday') s++; else c++; }); return [a && `${a} to today`, b && `${b} to another day`, s && `${s} to Someday`, c && `${c} deleted`].filter(Boolean).join(', '); };
   const n = left.length;
   const d = dialog(`<form method="dialog" class="sweep-form" style="display:contents"><div class="dlg-head"><h2 id="sw-t">${n} task${n !== 1 ? 's' : ''} left from ${allYesterday ? 'yesterday' : 'earlier days'}</h2><p>${n === 1 ? 'It moves' : 'They all move'} to today unless you change ${n === 1 ? 'it' : 'one'}.</p></div><div class="sweep-list">${rowsHtml()}</div><div class="dlg-foot"><span class="dlg-hint" aria-live="polite" data-sum>${sum()}</span><button class="btn btn-primary" value="apply">Start my day</button></div></form>`, v => {
     left.forEach(x => {
       const p = v === 'apply' ? pick[x.id] : { how: 'today' };
       if (p.how === 'delete') S.tasks = S.tasks.filter(y => y !== x);
+      else if (p.how === 'someday') toSomeday(x);
       else if (p.how === 'pick' && p.date) moveTask(x, p.date, true);
       else moveTask(x, t, true);
     });
@@ -477,17 +497,23 @@ function openAdd() {
   const gopts = [...goalsFor('week', ws), ...goalsFor('month', ms)];
   const days = 'MTWTFSS'.split('').map((x, i) => `<label class="day-tog"><input type="checkbox" name="days" value="${i}" aria-label="${WDL[i]}" checked>${x}</label>`).join('');
   let when = null;
+  const wkDays = R.view === 'week' && add(R.date, 6) >= t ? [0,1,2,3,4,5,6].map(i => add(R.date, i)) : null;
+  const wkDef = wkDays && (wkDays.includes(t) ? t : wkDays[0]);
+  const whenSeg = wkDays
+    ? '<div class="seg seg-days" role="radiogroup" aria-label="When">' + wkDays.map((x, i) => `<label><input type="radio" name="when" value="d:${x}" aria-label="${WDL[i]} ${dm(x)}"${x === wkDef ? ' checked' : ''}${x < t ? ' disabled' : ''}>${WDN[i]}</label>`).join('') + '<label><input type="radio" name="when" value="someday">Someday</label></div>'
+    : seg('when', [['Today', 'today'], ['Tomorrow', 'tomorrow'], ['Pick a date', 'pick'], ['Someday', 'someday']], 'today');
+  const whenHint = wkDays ? `Goes on ${short(wkDef)}.` : 'Someday means no date.';
   const d = dialog(`<form class="add-form" style="display:contents" novalidate>
 <input class="inbox add-main" type="text" name="title" placeholder="What do you want to add?" aria-label="What do you want to add?" autocomplete="off" required>
 ${seg('kind', [['Task', 'task', 't-task'], ['Habit', 'habit', 't-habit'], ['Goal', 'goal', 't-goal']], 'task', 'What it is')}
-<div class="add-rows add-panel p-task"><div class="add-row" role="group" aria-labelledby="ad-w"><span class="add-label" id="ad-w">When</span>${seg('when', [['Today', 'today'], ['Tomorrow', 'tomorrow'], ['Pick a date', 'pick'], ['Someday', 'someday']], 'today')}</div>
+<div class="add-rows add-panel p-task"><div class="add-row" role="group" aria-labelledby="ad-w"><span class="add-label" id="ad-w">When</span>${whenSeg}</div>
 ${gopts.length ? '' : '<!--'}<div class="add-row"><label class="add-label" for="ad-g">Goal</label><select id="ad-g" name="goal" class="inbox"><option value="">No goal</option>${gopts.map(g => `<option value="${g.id}">${E(g.name)}</option>`).join('')}</select></div>${gopts.length ? '' : '-->'}</div>
 <div class="add-rows add-panel p-habit"><div class="add-row" role="group" aria-labelledby="ad-ty"><span class="add-label" id="ad-ty">Type</span>${seg('type', [['Do', 'do'], ['Avoid', 'avoid']], 'do')}</div>
 <div class="add-row" role="group" aria-labelledby="ad-dy"><span class="add-label" id="ad-dy">Days</span><div class="days">${days}</div></div></div>
 <div class="add-rows add-panel p-goal"><div class="add-row" role="group" aria-labelledby="ad-f"><span class="add-label" id="ad-f">For</span>${seg('for', [['This week', 'week'], ['This month', 'month']], 'week')}</div>
 <div class="add-row"><label class="add-label" for="ad-tg">Target</label><div class="add-pair"><label class="inbox" for="ad-tg"><input id="ad-tg" name="target" type="text" inputmode="numeric" placeholder="Number, like 4" aria-describedby="ad-tgh"></label><label class="inbox" for="ad-un"><input id="ad-un" name="unit" type="text" placeholder="Unit, like books" aria-label="Unit"></label></div></div></div>
 <p class="dlg-err app-note" role="alert" hidden></p>
-<div class="dlg-foot"><span class="dlg-hint"><span class="add-hint h-task" data-when-hint>Someday means no date.</span><span class="add-hint h-habit" data-type-hint>Shows as a pill on its days.</span><span class="add-hint h-goal" id="ad-tgh">No target? It shows a count instead.</span></span><button class="btn btn-primary add-go go-task" type="submit">Add task</button><button class="btn btn-primary add-go go-habit" type="submit">Add habit</button><button class="btn btn-primary add-go go-goal" type="submit">Add goal</button></div></form>`);
+<div class="dlg-foot"><span class="dlg-hint"><span class="add-hint h-task" data-when-hint>${whenHint}</span><span class="add-hint h-habit" data-type-hint>Shows as a pill on its days.</span><span class="add-hint h-goal" id="ad-tgh">No target? It shows a count instead.</span></span><button class="btn btn-primary add-go go-task" type="submit">Add task</button><button class="btn btn-primary add-go go-habit" type="submit">Add habit</button><button class="btn btn-primary add-go go-goal" type="submit">Add goal</button></div></form>`);
   d.setAttribute('aria-label', 'Add');
   const f = d.querySelector('form'), hint = d.querySelector('[data-when-hint]');
   f.title.focus();
@@ -495,6 +521,7 @@ ${gopts.length ? '' : '<!--'}<div class="add-row"><label class="add-label" for="
     if (e.target.name === 'type') d.querySelector('[data-type-hint]').textContent = e.target.value === 'avoid' ? 'Avoid habits are ticked in the week grid.' : 'Shows as a pill on its days.';
     if (e.target.name === 'when') {
       if (e.target.value === 'pick') openPicker(e.target.closest('label'), when || add(t, 1), day => { when = day; hint.textContent = `Goes on ${short(day)}.`; }, d);
+      else if (e.target.value.startsWith('d:')) { when = null; hint.textContent = `Goes on ${short(e.target.value.slice(2))}.`; }
       else { when = null; hint.textContent = 'Someday means no date.'; }
     }
   });
@@ -505,7 +532,7 @@ ${gopts.length ? '' : '<!--'}<div class="add-row"><label class="add-label" for="
     if (!title) { err.textContent = 'Type what you want to add first.'; err.hidden = false; f.title.focus(); return; }
     const kind = f.kind.value; let msg = '';
     if (kind === 'task') {
-      const w = f.when.value, date = w === 'today' ? t : w === 'tomorrow' ? add(t, 1) : w === 'pick' ? (when || add(t, 1)) : null;
+      const w = f.when.value, date = w.startsWith('d:') ? w.slice(2) : w === 'today' ? t : w === 'tomorrow' ? add(t, 1) : w === 'pick' ? (when || add(t, 1)) : null;
       S.tasks.push({ id: uid(), title, date, done: false, order: date ? nextOrder(date) : Math.max(0, ...S.tasks.filter(x => !x.date).map(x => x.order + 1)), push_count: 0, goal_id: (f.goal && f.goal.value) || null, due: null, created: t });
       msg = !date ? 'Added to Someday' : date === t ? 'Added to Today' : `Added to ${short(date)}`;
     } else if (kind === 'habit') {

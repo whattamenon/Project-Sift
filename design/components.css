@@ -50,6 +50,9 @@ button,input,select,textarea{font-family:inherit;font-size:inherit;color:inherit
 .task-title{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .task:has(.cbx input:checked) .task-title,.task.is-done .task-title{color:var(--color-text-muted);text-decoration:line-through}
 .task-tag{flex:none;font-size:var(--text-caption-size);color:var(--color-text-muted);white-space:nowrap}
+.task-goal{flex:none;max-width:calc(5 * var(--space-6));overflow:hidden;text-overflow:ellipsis;padding:0 var(--space-2);border:var(--border-width) solid var(--color-border-strong);border-radius:var(--radius-pill);font-size:var(--text-caption-size);line-height:var(--text-caption-line);font-weight:var(--font-weight-medium);color:var(--color-text-muted);white-space:nowrap}
+.task-ghost{padding-left:calc(var(--size-control) + var(--space-1))}
+.task-ghost .task-title{color:var(--color-text-muted)}
 .task-actions{flex:none;display:none}
 .task:hover .task-actions,.task:focus-within .task-actions,.task.is-hover .task-actions{display:flex}
 .task.is-hover{background:var(--color-surface-muted);border-radius:var(--radius-sm)}
@@ -93,6 +96,9 @@ button,input,select,textarea{font-family:inherit;font-size:inherit;color:inherit
 .cal-day:hover{background:var(--color-surface-muted)}
 .cal-day.is-today{background:var(--color-action);color:var(--color-on-action);font-weight:var(--font-weight-semibold)}
 .cal-day.is-today span{transform:translate(-1px,1px)}
+.cal-day{position:relative}
+.cal-day.has-tasks::after{content:'';position:absolute;left:50%;bottom:calc(var(--space-1) - var(--border-width));width:var(--space-1);height:var(--space-1);margin-left:calc(-0.5 * var(--space-1));border-radius:var(--radius-pill);background:var(--color-text-muted)}
+.cal-day.is-today.has-tasks::after{background:var(--color-on-action)}
 .dpick{position:relative}
 .dpick>summary{list-style:none}
 .dpick>summary::-webkit-details-marker{display:none}
@@ -202,6 +208,9 @@ input.inbox{padding:0 var(--space-3)}
 .seg label:has(input:focus-visible){outline:var(--focus-width) solid var(--color-focus);outline-offset:var(--focus-offset)}
 .seg label:active{transform:scale(var(--press-scale))}
 .seg-danger label:has(input[value=delete]:checked){color:var(--color-danger)}
+.seg-days label{padding-left:var(--space-3);padding-right:var(--space-3)}
+.seg label:has(input:disabled){opacity:var(--opacity-disabled);cursor:default}
+.seg input:disabled{cursor:default}
 /* dialog shell */
 .scrim{position:absolute;inset:0;background:var(--color-scrim)}
 .dlg-pos{position:absolute;inset:0;display:flex;justify-content:center;align-items:flex-start;padding-top:calc(var(--space-7) * 2)}
@@ -252,6 +261,9 @@ select.inbox{appearance:none;padding-right:calc(var(--space-3) + var(--space-5))
 .wday-head.is-today{color:var(--color-text);font-weight:var(--font-weight-semibold)}
 .wday .empty{display:flex}
 .wday-head span:last-child{font-weight:var(--font-weight-regular);color:var(--color-text-muted);font-variant-numeric:tabular-nums}
+.wday-fold{display:flex;align-items:center;justify-content:space-between;gap:var(--space-4);height:var(--size-row);border-bottom:var(--border-width) solid var(--color-border);font-size:var(--text-label-size);font-weight:var(--font-weight-medium);color:var(--color-text-muted);white-space:nowrap}
+.wday-fold span:last-child{font-weight:var(--font-weight-regular)}
+.wday-fold.is-today span:first-child{color:var(--color-text);font-weight:var(--font-weight-semibold)}
 /* month grid */
 .mgrid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));border-top:var(--border-width) solid var(--color-border);border-left:var(--border-width) solid var(--color-border)}
 .mgrid-wd{padding:var(--space-2) var(--space-3);font-size:var(--text-caption-size);line-height:var(--text-caption-line);font-weight:var(--font-weight-medium);color:var(--color-text-muted);border-right:var(--border-width) solid var(--color-border);border-bottom:var(--border-width) solid var(--color-border)}
