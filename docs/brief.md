@@ -12,7 +12,7 @@ Sid alone, for now. It is built like a product so it can grow later without a re
 
 - Show today as the home screen, with one plain task list (no morning, afternoon, evening split).
 - Let tasks move to a later day, and flag tasks pushed 3 or more times as stuck.
-- Let a task be pushed mid-day from its row, to tomorrow in one click or to another day.
+- Let a task be pushed to tomorrow mid-day, in one click from its row.
 - Keep undated tasks in a Someday list.
 - Track habits as daily tick-offs, with a weekly total.
 - Track week and month goals. Tasks can feed a goal, but linking is optional.
