@@ -8,7 +8,8 @@ The layout and UI may still change (Sid, 2027-01-01), so each component is self-
 
 - **Purpose:** every button in the planner.
 - **Anatomy:** label, icon or both; one row, never wraps.
-- **Kinds:** primary (main action, like Add anything), secondary (outlined, like Pick a day), ghost (no border, like Drop or the date), icon only (tomorrow, delete, arrows).
+- **Kinds:** primary (main action, like Add anything), secondary (outlined, like Drop), ghost (no border, like the date), nav pill (Today, Week, Month; 36px), icon only (tomorrow, delete, arrows).
+- **Centring:** the label sits in a flex box, centred both ways, with line height 1 and the text box trimmed to Inter's cap height, so capitals sit in the exact middle. Side padding is equal. Arrows and the plus are drawn icons, not text characters, because characters like ‹ › sit low.
 - **States:** default, hover, focus, disabled.
 - **Tokens:** `--size-control` (44), `--size-control-sm` (32, calendar arrows), `--space-4` side padding, `--radius-pill`, `--radius-sm` on small icon buttons, `--text-label-*`, `--color-action`, `--color-on-action`, `--color-border`, `--color-surface-muted` (hover), `--color-danger` (delete hover), `--color-focus`, `--focus-width`.
 
@@ -44,7 +45,7 @@ The layout and UI may still change (Sid, 2027-01-01), so each component is self-
 ## Habit pill
 
 - **Purpose:** a habit to tick off today.
-- **Anatomy:** checkbox and name in a pill.
+- **Anatomy:** checkbox and name in a 44px pill, 12px padding on both sides and 8px between the box and the name.
 - **States:** off, on.
 - **Tokens:** `--size-control`, `--radius-pill`, `--color-surface`, `--color-border`, plus the checkbox tokens.
 
@@ -53,6 +54,7 @@ The layout and UI may still change (Sid, 2027-01-01), so each component is self-
 - **Purpose:** the shell for every side card (check-in, goals, calendar, Someday, sticky note).
 - **Anatomy:** header with the card name and a chevron, then the body. The header is a button that collapses the card.
 - **States:** open, closed.
+- **Divider:** a 1px line in `--color-border` splits sections or list items inside a card, with the body's 16px gap above and below. Used between the check-in fields and the mood faces, between the time zones and the month, and between goal rows and Someday items. Not under the card header.
 - **Tokens:** `--color-surface`, `--radius-lg`, `--space-5` padding, `--space-4` body gap, `--text-label-*`, `--color-text-muted`.
 
 ## Mini calendar
@@ -65,7 +67,7 @@ The layout and UI may still change (Sid, 2027-01-01), so each component is self-
 ## Date picker
 
 - **Purpose:** open any past or future day from the date between the day arrows.
-- **Anatomy:** previous arrow, month and year dropdowns, next arrow, the month grid (same as the mini calendar), then a hint and a Today link.
+- **Anatomy:** previous arrow, month dropdown (3-letter names, like Sep, so every month fits), year dropdown, next arrow, the month grid (same as the mini calendar), then a hint and a Today link.
 - **States:** closed (ghost button with the date), open (popover). Esc closes it.
 - **Tokens:** `--color-surface-raised`, `--shadow-popover`, `--radius-lg`, `--space-5` padding, `--size-control-sm` (dropdowns), `--radius-sm`, plus the mini calendar tokens.
 
@@ -79,6 +81,7 @@ The layout and UI may still change (Sid, 2027-01-01), so each component is self-
 
 - **Purpose:** one note kept for the day.
 - **Anatomy:** side card shell in yellow, with a text area.
+- **Focus:** the text area shows no focus ring while typing; the caret is enough in one large field. This is the only control without a focus ring.
 - **Tokens:** `--color-sticky`, `--color-sticky-text`, `--color-sticky-muted` (title), plus the side card tokens.
 
 ## Check-in fields

@@ -4,6 +4,10 @@ Newest first. Each entry: date, decision, and why or who said it.
 
 ## 2027-01-01, foundations
 
+- Button and pill labels are centred on Inter's cap height, with equal side padding; arrows and the plus are icons. (Sid: "button text does not look centered anywhere".) Habit pills have even padding. (Sid: "habit pill padding".)
+- Side cards use dividers between sections and list items. (Sid: "Use dividers in side cards as needed".)
+- The date picker's month dropdown uses 3-letter names for every month, so each one fits. (Sid: "If month name is too long for date picker use first 3 letters only".)
+- The sticky note's text area has no focus ring while typing. (Sid: "no need for focus box on sticky note when im typing".)
 - Design tokens v1 approved as they stand, including the merged and new values. (Sid: "Looks good, components".)
 - Checkboxes are 24px rounded squares (6px corners, 1.5px outline) inside a 44px hit area, filled green with a white tick when done. (Sid: "checkboxes look too tiny and not square. fix it".) The outline colour was darkened so it reaches 3:1 contrast on white.
 - First component set added to the design system page and design/components.md. Components are self-contained, because the layout and UI may still change.
