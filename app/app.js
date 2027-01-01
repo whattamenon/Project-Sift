@@ -185,7 +185,8 @@ function weekView() {
     + '</div><p class="card-sub">Sleep and steps are averages of your check-ins. Arrows compare with last week.</p>', 'tracker');
   // habit grid
   let A = 0, B = 0;
-  const hb = S.habits.map(h => {
+  // a habit shows only in weeks it existed for
+  const hb = S.habits.filter(h => !h.created || h.created <= add(ws, 6)).map(h => {
     let a = 0, b = 0;
     const cells = [0,1,2,3,4,5,6].map(i => {
       const d = add(ws, i);
@@ -198,7 +199,7 @@ function weekView() {
     return `<tr><th scope="row" class="hg-name" title="${E(h.name)}">${E(h.name)}${h.type === 'avoid' ? '<span class="hg-tag">Avoid</span>' : ''}</th>${cells}<td class="hg-total">${a} of ${b}</td></tr>`;
   }).join('');
   const ti = (t >= ws && t <= add(ws, 6)) ? wdi(t) : -1;
-  const grid = S.habits.length ? `<table class="hgrid"><colgroup><col>${'<col class="hg-day">'.repeat(7)}<col class="hg-total"></colgroup><thead><tr><th scope="col" class="hg-name">Habit</th>` + [0,1,2,3,4,5,6].map(i => `<th scope="col"${i === ti ? ' class="is-today"' : ''}><abbr title="${WDN[i]} ${dm(add(ws, i))}">${'MTWTFSS'[i]}</abbr></th>`).join('') + `<th scope="col" class="hg-total">Total</th></tr></thead><tbody>${hb}</tbody><tfoot><tr><th scope="row" class="hg-name">This week</th><td colspan="7"></td><td class="hg-total">${A} of ${B}</td></tr></tfoot></table>` : '<p class="card-sub is-empty">No habits yet. Add one with Add anything.</p>';
+  const grid = hb ? `<table class="hgrid"><colgroup><col>${'<col class="hg-day">'.repeat(7)}<col class="hg-total"></colgroup><thead><tr><th scope="col" class="hg-name">Habit</th>` + [0,1,2,3,4,5,6].map(i => `<th scope="col"${i === ti ? ' class="is-today"' : ''}><abbr title="${WDN[i]} ${dm(add(ws, i))}">${'MTWTFSS'[i]}</abbr></th>`).join('') + `<th scope="col" class="hg-total">Total</th></tr></thead><tbody>${hb}</tbody><tfoot><tr><th scope="row" class="hg-name">This week</th><td colspan="7"></td><td class="hg-total">${A} of ${B}</td></tr></tfoot></table>` : `<p class="card-sub is-empty">${S.habits.length ? 'No habits this week.' : 'No habits yet. Add one with Add anything.'}</p>`;
   const gw = goalsFor('week', ws);
   const all = [0,1,2,3,4,5,6].map(i => add(ws, i)), wt = S.tasks.filter(x => x.date && x.date >= ws && x.date <= all[6]);
   const days = all.map((d, i) => { const l = tasksOn(d); return `<section class="wday" aria-label="${WDL[i]} ${dm(d)}"><div class="wday-head${d === t ? ' is-today' : ''}"><span>${WDL[i]} ${dm(d)}${d === t ? ' · Today' : ''}</span><span>${l.length} task${l.length !== 1 ? 's' : ''}</span></div><div class="list">${l.length ? l.map(x => taskRow(x, { handle: false })).join('') : '<p class="empty">Nothing planned.</p>'}</div></section>`; }).join('');
@@ -206,7 +207,7 @@ function weekView() {
   const items = `<div class="list list-items" aria-label="Highlights">` + hl.map((x, i) => `<div class="item"><span class="item-text" title="${E(x)}">${E(x)}</span><span class="item-actions"><button class="btn btn-icon btn-danger" type="button" data-act="hl-del" data-i="${i}" aria-label="Delete ${E(x)}" title="Delete">${I.trash}</button></span></div>`).join('') + `<p class="empty empty-none">No highlights yet.</p><label class="add"><span class="add-icon">${I.plus}</span><input type="text" placeholder="Add a highlight" aria-label="Add a highlight" data-act="hl-add" id="hl-add"></label></div>`;
   const desc = w.description || '';
   const main = `<main class="col col-main"><h1 class="headline">Week of ${dm(ws).replace(/ (\w+)$/, (m, x) => ' ' + MON.find(n => n.startsWith(x)))}</h1>`
-    + csec('Habits', grid, S.habits.length ? `${A} of ${B} this week` : '', 'w-habits')
+    + csec('Habits', grid, hb ? `${A} of ${B} this week` : '', 'w-habits')
     + csec('Goals', gw.length ? rows(gw.map(g => goalRow(g.name, goalText(g), g.id))) : '<p class="card-sub is-empty">No goals this week.</p>', `${gw.length} this week`, 'w-goals')
     + csec('Tasks by day', `<div class="week-days">${days}</div>`, wt.length ? `${wt.length} task${wt.length !== 1 ? 's' : ''}, ${wt.filter(x => x.done).length} done, ${wt.filter(stuck).length} stuck` : '', 'w-tasks', false)
     + csec('Highlights', items, hl.length ? String(hl.length) : '', 'w-hl')
