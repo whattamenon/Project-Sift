@@ -14,7 +14,9 @@ const WDN = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
 const iso = d => `${d.getFullYear()}-${p2(d.getMonth() + 1)}-${p2(d.getDate())}`;
 const parse = s => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d || 1); };
 const add = (s, n) => { const d = parse(s); d.setDate(d.getDate() + n); return iso(d); };
-const today = () => iso(new Date());
+// Test mode: ?today=YYYY-MM-DD pretends it's that day and uses a separate store, so real data stays untouched. ?reset clears that test store.
+const QS = new URLSearchParams(location.search), FAKE = /^\d{4}-\d{2}-\d{2}$/.test(QS.get('today') || '') ? QS.get('today') : null;
+const today = () => FAKE || iso(new Date());
 const wdi = s => (parse(s).getDay() + 6) % 7; // Monday = 0
 const weekStart = s => add(s, -wdi(s));
 const monthStart = s => s.slice(0, 7) + '-01';
@@ -27,7 +29,8 @@ const long = s => { const d = parse(s); return `${WDL[wdi(s)]}, ${d.getDate()} $
 const hm = (tz) => new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digit', hour12: false, ...(tz ? { timeZone: tz } : {}) }).format(new Date());
 
 // ---------- store ----------
-const KEY = 'sift.v1';
+const KEY = FAKE ? 'sift.test' : 'sift.v1';
+if (FAKE && QS.has('reset')) localStorage.removeItem(KEY);
 const blank = () => ({ v: 1, tasks: [], habits: [], habitLog: {}, dayHabit: {}, goals: [], checkins: {}, days: {}, weeks: {}, meta: {} });
 let S;
 try { S = Object.assign(blank(), JSON.parse(localStorage.getItem(KEY) || '{}')); } catch { S = blank(); }
