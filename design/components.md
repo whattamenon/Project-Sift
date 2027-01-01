@@ -152,19 +152,26 @@ Counts (Done, Pending, Stuck) and Due this month reuse the goal row: a name on t
 - **Focus:** the text area shows no focus ring while typing; the caret is enough in one large field. This is the only control without a focus ring.
 - **Tokens:** `--color-sticky`, `--color-sticky-text`, `--color-sticky-muted` (title), plus the side card tokens.
 
+## Input box
+
+- **Purpose:** the one text input style, used by the check-in fields, Weight and "How was your day?". There is no underlined variant.
+- **Anatomy:** 44px tall box with a 1px `--color-border-strong` border, `--radius-sm` corners and `--color-surface-raised` fill. A unit such as "kg" sits inside, on the right. Clicking anywhere in the box puts the cursor in the field.
+- **States:** hover darkens the border to `--color-text-muted`; focus shows the standard focus ring around the whole box.
+- **Tokens:** `--size-control`, `--space-2` padding (`--space-3` for a plain text box), `--border-width`, `--radius-sm`, `--focus-width`, `--focus-offset`, `--text-body-size`, tabular numbers.
+
 ## Check-in fields
 
 - **Purpose:** the morning check-in.
 - **Anatomy:** wake time (sun icon), sleep score 0 to 100 (moon icon) and steps (footsteps icon) in three equal columns, a divider, then three mood faces.
 - **Status after a value is typed:** a short word under the value, Great, Okay or Low, in `--color-status-good`, `--color-status-ok` or `--color-status-bad`, at caption size. No word until a value is entered. The word's line is kept even when empty, so the three columns stay the same height. The input points to the word with `aria-describedby`, so screen readers hear it. Goal bands are not decided; `app/config/checkin-goals.json` holds placeholders only.
 - **States:** field empty (placeholder) or filled; mood face off or picked. The faces are real radio buttons, so one pick at a time and arrow keys move between them.
-- **Tokens:** `--size-control` (fields and faces), `--space-4` and `--space-2` gaps, `--color-border` (field line), `--radius-pill` (faces), `--focus-width` (picked face outline), `--text-caption-size` (labels).
+- **Tokens:** `--size-control` (input boxes and faces), `--space-3` between the columns so the boxes fit in the 280px column, `--radius-pill` (faces), `--focus-width` (picked face outline), `--text-caption-size` (labels).
 
 ## How was your day?
 
 - **Purpose:** one sentence at the end of the day. Not a journal.
-- **Anatomy:** a single-line text field with a bottom line.
-- **Tokens:** `--size-control`, `--color-border`, `--color-text-subtle`, `--text-body-*`.
+- **Anatomy:** a single-line input box, full width.
+- **Tokens:** the input box tokens, `--color-text-subtle` (placeholder), `--text-body-*`.
 
 ## Unified from H1
 

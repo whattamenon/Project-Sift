@@ -4,6 +4,7 @@ Newest first. Each entry: date, decision, and why or who said it.
 
 ## 2027-01-01, foundations
 
+- Every text input is a box: the check-in fields, Weight and "How was your day?". The underlined field is gone from the design system. (Sid: "Yes, all boxes".)
 - The weight entry is a boxed input with "kg" inside, not an underline. (Sid: "Make it an input box instead of an underline for weight".)
 - Tracker: two tiles (Avg sleep, Avg steps), then a full-width Weight tile in the same style, typed in, with its change from last week. (Sid: "2 Two plus one".) Month view: B1, the calendar wide in the middle with Goals below and Due this month on the right. (Sid: "B1 for month".)
 - Week and month picks (Sid, in one reply): tracker as tiles with the change from last week ("I like your pick Tiles"); habit marks as ticks, made larger and easier to check ("Ticks nbut make it larger and more tactile to check not small"); month layout with Due this month as a side column ("B - lets work on this"), two versions on the canvas; Describe your week stays last ("Last"); month day cells show a task count and a Due marker ("A").
