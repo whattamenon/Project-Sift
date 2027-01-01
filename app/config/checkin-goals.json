@@ -1,0 +1,6 @@
+{
+  "_note": "Placeholder check-in goal bands, only so the design system page can show the status options. Not decided: Sid will set the real bands later.",
+  "wake": { "better": "lower", "great": "07:00", "ok": "08:00" },
+  "sleep": { "better": "higher", "great": 76, "ok": 65 },
+  "steps": { "better": "higher", "great": 8000, "ok": 5000 }
+}

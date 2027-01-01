@@ -22,6 +22,9 @@
   --color-sticky-text: #23211D; /* Text on sticky */
   --color-sticky-muted: #5E5A52; /* Sticky title */
   --color-danger: #B3261E; /* Destructive */
+  --color-status-good: #4F7A5C; /* Check-in: great */
+  --color-status-ok: #9A6410; /* Check-in: ok */
+  --color-status-bad: #B4493F; /* Check-in: below goal */
   --color-focus: #4F7A5C; /* Focus ring */
 
   /* Spacing */
