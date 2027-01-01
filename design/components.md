@@ -152,6 +152,45 @@ Counts (Done, Pending, Stuck) and Due this month reuse the goal row: a name on t
 - **Focus:** the text area shows no focus ring while typing; the caret is enough in one large field. This is the only control without a focus ring.
 - **Tokens:** `--color-sticky`, `--color-sticky-text`, `--color-sticky-muted` (title), plus the side card tokens.
 
+## Segmented control
+
+- **Purpose:** pick one of two to four options, like When (Today, Tomorrow, Pick a date, Someday) or a task's place in the sweep.
+- **Anatomy:** a pill track in `--color-surface-muted` with 4px inside it. The picked option is a raised white pill with a hairline border.
+- **States:** off (muted text), hover (main text), picked, focus ring on the picked option, press scale. In the sweep, a picked Delete turns `--color-danger`.
+- **Accessibility:** real radio buttons in a labelled group, so arrow keys move the pick and screen readers hear the group name.
+- **Tokens:** `--size-control` (44px outer height), `--space-1`, `--space-4`, `--radius-pill`, `--text-label-size`, `--label-optical-offset`.
+
+## Day toggles
+
+- **Purpose:** the set days of a habit.
+- **Anatomy:** seven 44px round toggles, M to S. On is filled with `--color-action`; off is an outline in `--color-border-strong`.
+- **Accessibility:** each day is a real checkbox named with the full day, like "Monday".
+
+## Dialog
+
+- **Purpose:** the shell for the morning sweep and the Add box.
+- **Anatomy:** a 560px (`--size-dialog`) white box with 32px padding, `--radius-lg`, `--shadow-dialog`, over a `--color-scrim` backdrop that dims the day view. It sits 96px from the top. A footer under a hairline holds a short hint on the left and the main button on the right.
+- **Behaviour:** the build opens it with the native dialog element, so focus stays inside and the day view behind is inert. Esc closes it.
+- **Tokens:** `--size-dialog`, `--space-6`, `--space-5`, `--radius-lg`, `--shadow-dialog`, `--color-scrim`, `--color-surface-raised`.
+
+## Morning sweep
+
+- **Purpose:** the first time Sid opens the planner each day, tasks from earlier days that aren't done get a place.
+- **Anatomy:** title with the count ("4 tasks left from yesterday"), one line saying they all move to today, then one row per task: name, a small line under it (Moved once, From yesterday, or "Stuck, moved 3 times" in `--color-status-bad`), and a segmented control Today / Pick a day / Delete. Footer: a live summary ("2 to today, 1 to Sat, 2 Jan, 1 deleted") and Start my day.
+- **Behaviour:** Today is picked for every task by default. Pick a day opens the date picker, and the small line then says where it moves. A picked Delete strikes the name through. Start my day applies the picks: Today and Pick a day add 1 to `push_count`, Delete removes the task. Esc moves everything to today, the default, and deletes nothing.
+- **Long names:** the row keeps 212px for the name; a longer name ends with an ellipsis.
+
+## Add box
+
+- **Purpose:** one place to add a task, a habit or a goal.
+- **Opening:** the Add anything button in the header, or the N key when no text field has focus. The button shows the key.
+- **Anatomy:** a large input box first (focus starts there), then Task / Habit / Goal, then the fields for that kind in a label column and a control column:
+  - Task: When (Today, Tomorrow, Pick a date, Someday) and an optional Goal. Someday means no date.
+  - Habit: Type (Do or Avoid) and Days (all seven on to start).
+  - Goal: For (This week or This month) and an optional Target with its Unit. No target means an open-ended goal that shows a count.
+- **Footer:** a hint ("A task with no date goes to Someday. Esc closes.") and the button, which reads Add task, Add habit or Add goal.
+- **Keyboard:** Tab moves through the input, the kind and the fields; arrow keys change a picked option; Enter adds; Esc closes.
+
 ## Input box
 
 - **Purpose:** the one text input style, used by the check-in fields, Weight and "How was your day?". There is no underlined variant.

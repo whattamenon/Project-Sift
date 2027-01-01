@@ -26,6 +26,7 @@
   --color-status-ok: #9A6410; /* Check-in: ok */
   --color-status-bad: #B4493F; /* Check-in: below goal */
   --color-focus: #4F7A5C; /* Focus ring */
+  --color-scrim: rgba(26, 26, 26, 0.32); /* Dialog backdrop */
 
   /* Spacing */
   --space-1: 4px;
@@ -72,6 +73,7 @@
   --size-checkbox: 24px;
   --size-nav: 36px;
   --size-popover: 296px;
+  --size-dialog: 560px;
   --border-width: 1px;
   --border-width-control: 1.5px; /* Checkbox outline */
   --focus-width: 2px;
@@ -85,6 +87,7 @@
 
   /* Shadow */
   --shadow-popover: 0 8px 24px rgba(0, 0, 0, 0.12);
+  --shadow-dialog: 0 16px 48px rgba(0, 0, 0, 0.18);
 }
 
 [data-theme="dark"],
@@ -111,7 +114,9 @@
   --color-status-ok: #DDB05A;
   --color-status-bad: #EE9384;
   --color-focus: #8CC29C;
+  --color-scrim: rgba(0, 0, 0, 0.6);
   --shadow-popover: 0 8px 24px rgba(0,0,0,0.5);
+  --shadow-dialog: 0 16px 48px rgba(0,0,0,0.6);
   color-scheme: dark;
 }
 @media (prefers-color-scheme: dark) {
@@ -138,7 +143,9 @@
     --color-status-ok: #DDB05A;
     --color-status-bad: #EE9384;
     --color-focus: #8CC29C;
+    --color-scrim: rgba(0, 0, 0, 0.6);
     --shadow-popover: 0 8px 24px rgba(0,0,0,0.5);
+    --shadow-dialog: 0 16px 48px rgba(0,0,0,0.6);
     color-scheme: dark;
   }
 }

@@ -4,6 +4,7 @@ Newest first. Each entry: date, decision, and why or who said it.
 
 ## 2027-01-01, foundations
 
+- Morning sweep and Add box rebuilt from the components (Sid: "Start with 1"). For now both are dialogs centred over the dimmed day view; the layout is his pick. The sweep defaults every task to today, Esc means the same, and only Start my day deletes. The Add box opens with the N key.
 - Every text input is a box: the check-in fields, Weight and "How was your day?". The underlined field is gone from the design system. (Sid: "Yes, all boxes".)
 - The weight entry is a boxed input with "kg" inside, not an underline. (Sid: "Make it an input box instead of an underline for weight".)
 - Tracker: two tiles (Avg sleep, Avg steps), then a full-width Weight tile in the same style, typed in, with its change from last week. (Sid: "2 Two plus one".) Month view: B1, the calendar wide in the middle with Goals below and Due this month on the right. (Sid: "B1 for month".)

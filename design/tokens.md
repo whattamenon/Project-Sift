@@ -30,6 +30,7 @@ Names say what a value is for. Components use only these names. The values live 
 | `--color-status-ok` | `#9A6410` | `#DDB05A` | Check-in word in the middle band | Calm amber, 4.6:1 on cards |
 | `--color-status-bad` | `#B4493F` | `#EE9384` | Check-in word below the goal | Softer than the delete red |
 | `--color-focus` | `#4F7A5C` | `#8CC29C` | Keyboard focus outline, 2px |  |
+| `--color-scrim` | `rgba(26, 26, 26, 0.32)` | `rgba(0, 0, 0, 0.6)` | Behind the sweep and the Add box | Dims the day view so the dialog stands out |
 
 Dark values are a first draft for Sid to check: warm near-black, not pure black, every text pair at 4.5:1 or more and every control edge at 3:1 or more. The sticky note stays yellow. The popover shadow is darker in dark mode.
 
@@ -79,6 +80,7 @@ Inter, weights 400, 500 and 600. Numbers use tabular figures.
 | `--size-checkbox` | 24px | Checkboxes, inside a 44px hit area |
 | `--size-nav` | 36px | Nav pills (Today, Week, Month) |
 | `--size-popover` | 296px | Date picker width, same as the right column |
+| `--size-dialog` | 560px | Sweep and Add box width |
 | `--border-width` | 1px | Hairlines and field underlines |
 | `--border-width-control` | 1.5px | Checkbox outline |
 | `--focus-width` | 2px | Focus ring |
@@ -98,6 +100,7 @@ Inter, weights 400, 500 and 600. Numbers use tabular figures.
 | Token | Value | Where it's used |
 |---|---|---|
 | `--shadow-popover` | `0 8px 24px rgba(0, 0, 0, 0.12)` | Date picker popover |
+| `--shadow-dialog` | `0 16px 48px rgba(0, 0, 0, 0.18)` | Sweep and Add box |
 
 ## Merged or rounded from H1
 
