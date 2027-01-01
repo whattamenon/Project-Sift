@@ -15,6 +15,20 @@
 .btn-outline{border-color:var(--color-border);color:var(--color-text)}
 .btn-sm{width:var(--size-control-sm);height:var(--size-control-sm);border-radius:var(--radius-sm)}
 .btn-danger:hover:not(:disabled),.btn-danger.is-hover{color:var(--color-danger)}
+.switch{position:relative;display:inline-flex;align-items:center;height:var(--size-control);cursor:pointer}
+.switch input{position:absolute;inset:0;margin:0;opacity:0;cursor:pointer}
+.switch-track{position:relative;display:block;width:52px;height:var(--size-control-sm);border:var(--border-width) solid var(--color-border-strong);border-radius:var(--radius-pill);background:var(--color-surface-muted)}
+.switch-thumb{position:absolute;top:3px;left:3px;display:flex;align-items:center;justify-content:center;width:var(--size-checkbox);height:var(--size-checkbox);border-radius:var(--radius-pill);background:var(--color-surface-raised);color:var(--color-text-muted);transition:transform .15s ease}
+.switch-thumb .i-on{display:none}
+.switch:hover .switch-track{border-color:var(--color-text-muted)}
+.switch input:checked+.switch-track{background:var(--color-action);border-color:var(--color-action)}
+.switch input:checked+.switch-track .switch-thumb{transform:translateX(20px);background:var(--color-on-action);color:var(--color-action)}
+.switch input:checked+.switch-track .i-off{display:none}
+.switch input:checked+.switch-track .i-on{display:block}
+.switch input:focus-visible+.switch-track{outline:var(--focus-width) solid var(--color-focus);outline-offset:2px}
+.switch input:disabled+.switch-track{opacity:.4}
+.switch:has(input:disabled){cursor:not-allowed}
+@media(prefers-reduced-motion:reduce){.switch-thumb{transition:none}}
 .cbx{position:relative;flex:none;display:inline-flex;align-items:center;justify-content:center;width:var(--size-control);height:var(--size-control);cursor:pointer}
 .cbx input{position:absolute;inset:0;margin:0;opacity:0;cursor:pointer}
 .cbx-box{display:flex;align-items:center;justify-content:center;width:var(--size-checkbox);height:var(--size-checkbox);border:var(--border-width-control) solid var(--color-border-strong);border-radius:var(--radius-xs);color:transparent;background:var(--color-bg)}
@@ -23,7 +37,7 @@
 .task{display:flex;align-items:center;gap:var(--space-1);height:var(--size-row);border-bottom:var(--border-width) solid var(--color-border)}
 .task-handle{flex:none;display:flex;color:var(--color-text-muted);cursor:grab}
 .task-title{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.task.is-done .task-title{color:var(--color-text-muted);text-decoration:line-through}
+.task:has(.cbx input:checked) .task-title,.task.is-done .task-title{color:var(--color-text-muted);text-decoration:line-through}
 .task-tag{flex:none;font-size:var(--text-caption-size);color:var(--color-text-muted);white-space:nowrap}
 .task-actions{flex:none;display:none}
 .task:hover .task-actions,.task:focus-within .task-actions,.task.is-hover .task-actions{display:flex}
@@ -88,4 +102,8 @@
 .field input{height:var(--size-control);border:0;border-bottom:var(--border-width) solid var(--color-border);background:transparent;font:var(--font-weight-medium) var(--text-body-size) var(--font-family);color:var(--color-text);width:100%}
 .faces{display:flex;gap:var(--space-2)}
 .face{display:flex;align-items:center;justify-content:center;width:var(--size-control);height:var(--size-control);padding:0;border:var(--border-width) solid var(--color-border);border-radius:var(--radius-pill);background:transparent;color:var(--color-text);cursor:pointer}
-.face.is-on{background:var(--color-surface-muted);border:var(--focus-width) solid var(--color-text)}
+.face{position:relative;cursor:pointer}
+.face input{position:absolute;inset:0;margin:0;opacity:0;cursor:pointer}
+.face:hover{background:var(--color-surface-muted)}
+.face:has(input:checked){background:var(--color-surface-muted);border:var(--focus-width) solid var(--color-text)}
+.face:has(input:focus-visible){outline:var(--focus-width) solid var(--color-focus);outline-offset:2px}

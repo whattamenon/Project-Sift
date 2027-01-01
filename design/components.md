@@ -13,6 +13,13 @@ The layout and UI may still change (Sid, 2027-01-01), so each component is self-
 - **States:** default, hover, focus, disabled.
 - **Tokens:** `--size-control` (44), `--size-control-sm` (32, calendar arrows), `--space-4` side padding, `--radius-pill`, `--radius-sm` on small icon buttons, `--text-label-*`, `--color-action`, `--color-on-action`, `--color-border`, `--color-surface-muted` (hover), `--color-danger` (delete hover), `--color-focus`, `--focus-width`.
 
+## Theme switch
+
+- **Purpose:** turns dark mode on and off. Binary settings use a switch, not a checkbox.
+- **Anatomy:** a 52 by 32px track with a 24px round thumb. The thumb shows a sun when off and a moon when on. A real checkbox input with `role="switch"` sits over it, inside a 44px hit area, with an `aria-label`.
+- **States:** off, on, hover, focus (the usual ring on the track), disabled. The thumb slides; with Reduce Motion it jumps.
+- **Tokens:** `--size-control-sm` (track height), `--size-checkbox` (thumb), `--radius-pill`, `--color-surface-muted` and `--color-border-strong` (off track), `--color-action` and `--color-on-action` (on), `--color-surface-raised` (thumb), `--color-text-muted` (icon), `--color-focus`.
+
 ## Checkbox
 
 - **Purpose:** ticks off a task or habit.
@@ -25,7 +32,7 @@ The layout and UI may still change (Sid, 2027-01-01), so each component is self-
 
 - **Purpose:** one task in the Today list.
 - **Anatomy:** drag handle, checkbox, title, then tomorrow and delete icon buttons on the right.
-- **States:** unchecked, checked (muted and struck through), hover (quiet fill, icons show), keyboard focus (icons show), long title (one line, ends in an ellipsis, full text on hover).
+- **States:** unchecked, checked (muted and struck through, following the checkbox itself), hover (quiet fill, icons show), keyboard focus (icons show), long title (one line, ends in an ellipsis, full text on hover).
 - **Options:** a tag after the title, like "Moved 3 times"; no drag handle, for lists that aren't reordered (Someday). The hover icons take no space until they show, so titles get the full width.
 - **Tokens:** `--size-row` (52), `--space-1`, `--color-border` (row line), `--color-surface-muted`, `--radius-sm`, `--color-text-muted`, `--text-body-*`.
 
@@ -90,7 +97,7 @@ The layout and UI may still change (Sid, 2027-01-01), so each component is self-
 - **Purpose:** the morning check-in.
 - **Anatomy:** wake time (sun icon), sleep score 0 to 100 (moon icon) and steps (footsteps icon) in three equal columns, a divider, then three mood faces.
 - **Status after a value is typed:** a short word under the value, Great, Okay or Low, in `--color-status-good`, `--color-status-ok` or `--color-status-bad`, at caption size. No word until a value is entered. The word's line is kept even when empty, so the three columns stay the same height. The input points to the word with `aria-describedby`, so screen readers hear it. Goal bands are not decided; `app/config/checkin-goals.json` holds placeholders only.
-- **States:** field empty (placeholder) or filled; mood face off or picked (one at a time).
+- **States:** field empty (placeholder) or filled; mood face off or picked. The faces are real radio buttons, so one pick at a time and arrow keys move between them.
 - **Tokens:** `--size-control` (fields and faces), `--space-4` and `--space-2` gaps, `--color-border` (field line), `--radius-pill` (faces), `--focus-width` (picked face outline), `--text-caption-size` (labels).
 
 ## How was your day?
