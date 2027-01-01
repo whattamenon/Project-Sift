@@ -155,7 +155,7 @@ Counts (Done, Pending, Stuck) and Due this month reuse the goal row: a name on t
 ## Segmented control
 
 - **Purpose:** pick one of two to four options, like When (Today, Tomorrow, Pick a date, Someday) or a task's place in the sweep.
-- **Anatomy:** a pill track in `--color-surface-muted` with 4px inside it. The picked option is a raised white pill with a hairline border.
+- **Anatomy:** a pill track in `--color-surface-muted` with 4px inside it. It is as wide as its options, never stretched. The picked option is a raised white pill with a hairline border.
 - **States:** off (muted text), hover (main text), picked, focus ring on the picked option, press scale. In the sweep, a picked Delete turns `--color-danger`.
 - **Accessibility:** real radio buttons in a labelled group, so arrow keys move the pick and screen readers hear the group name.
 - **Tokens:** `--size-control` (44px outer height), `--space-1`, `--space-4`, `--radius-pill`, `--text-label-size`, `--label-optical-offset`.
@@ -184,11 +184,11 @@ Counts (Done, Pending, Stuck) and Due this month reuse the goal row: a name on t
 
 - **Purpose:** one place to add a task, a habit or a goal.
 - **Opening:** the Add anything button in the header, or the N key when no text field has focus. The button shows the key.
-- **Anatomy:** a large input box first (focus starts there), then Task / Habit / Goal, then the fields for that kind in a label column and a control column:
+- **Anatomy:** a large input box first (focus starts there), then Task / Habit / Goal, then the fields for that kind, each with its label above it, so every control starts on the same left edge:
   - Task: When (Today, Tomorrow, Pick a date, Someday) and an optional Goal. Someday means no date.
   - Habit: Type (Do or Avoid) and Days (all seven on to start).
-  - Goal: For (This week or This month) and an optional Target with its Unit. No target means an open-ended goal that shows a count.
-- **Footer:** a hint ("A task with no date goes to Someday. Esc closes.") and the button, which reads Add task, Add habit or Add goal.
+  - Goal: For (This week or This month) and an optional Target with its Unit, two equal boxes with a 12px gap. No target means an open-ended goal that shows a count.
+- **Footer:** one hint for the kind picked (Task: "Someday means no date." Habit: "Avoid habits are ticked in the week grid." Goal: "No target? It shows a count instead.") at label size, and the button, which reads Add task, Add habit or Add goal.
 - **Keyboard:** Tab moves through the input, the kind and the fields; arrow keys change a picked option; Enter adds; Esc closes.
 
 ## Input box

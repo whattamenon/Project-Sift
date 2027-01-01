@@ -4,6 +4,7 @@ Newest first. Each entry: date, decision, and why or who said it.
 
 ## 2027-01-01, foundations
 
+- Fixes from Sid's screenshot of the Add box ("What's with the sloppy design lately?"): every element now sizes with its border and padding included (the dialogs didn't, so Target and Unit touched and ran past the edge); segmented controls hug their options; Add box labels sit above their controls on one left edge; the footer hint matches the kind picked; the stuck prompt reads "Pick a day or delete it?" to match its Delete button; Wake and Steps have no placeholder, so nothing empty looks like a value.
 - Morning sweep and Add box rebuilt from the components (Sid: "Start with 1"). For now both are dialogs centred over the dimmed day view; the layout is his pick. The sweep defaults every task to today, Esc means the same, and only Start my day deletes. The Add box opens with the N key.
 - Every text input is a box: the check-in fields, Weight and "How was your day?". The underlined field is gone from the design system. (Sid: "Yes, all boxes".)
 - The weight entry is a boxed input with "kg" inside, not an underline. (Sid: "Make it an input box instead of an underline for weight".)

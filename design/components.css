@@ -1,6 +1,7 @@
 /* Project Sift components. Built only from tokens.css. See design/components.md. */
 :focus-visible{outline:var(--focus-width) solid var(--color-focus);outline-offset:var(--focus-offset)}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:var(--space-2);height:var(--size-control);padding:calc(2 * var(--label-optical-offset)) var(--space-4) 0;border:var(--border-width) solid transparent;border-radius:var(--radius-pill);background:transparent;color:var(--color-text);font:var(--font-weight-medium) var(--text-label-size)/var(--line-tight) var(--font-family);white-space:nowrap;cursor:pointer}
+*,*::before,*::after{box-sizing:border-box}
 .btn:disabled{opacity:var(--opacity-disabled);cursor:not-allowed}
 .btn.is-focus{outline:var(--focus-width) solid var(--color-focus);outline-offset:var(--focus-offset)}
 .btn-primary{background:var(--color-action);color:var(--color-on-action)}
@@ -184,7 +185,7 @@ input.inbox{padding:0 var(--space-3)}
 .trk-tile-edit{width:calc(var(--size-popover) / 2)}
 .trk-tile-delta{font-size:var(--text-caption-size);line-height:var(--text-caption-line);color:var(--color-text-muted);white-space:nowrap}
 /* segmented control: real radios */
-.seg{display:inline-flex;gap:var(--space-1);padding:var(--space-1);border-radius:var(--radius-pill);background:var(--color-surface-muted)}
+.seg{display:inline-flex;width:fit-content;max-width:100%;gap:var(--space-1);padding:var(--space-1);border-radius:var(--radius-pill);background:var(--color-surface-muted)}
 .seg label{position:relative;display:inline-flex;align-items:center;justify-content:center;height:calc(var(--size-control) - 2 * var(--space-1));padding:calc(2 * var(--label-optical-offset)) var(--space-4) 0;border-radius:var(--radius-pill);font:var(--font-weight-medium) var(--text-label-size)/var(--line-tight) var(--font-family);color:var(--color-text-muted);white-space:nowrap;cursor:pointer;transition:background-color var(--duration-fast) ease,color var(--duration-fast) ease}
 .seg input{position:absolute;inset:0;margin:0;opacity:0;cursor:pointer}
 .seg label:hover{color:var(--color-text)}
@@ -200,7 +201,7 @@ input.inbox{padding:0 var(--space-3)}
 .dlg-head h2{margin:0;font-size:var(--text-title-size);line-height:var(--text-title-line);font-weight:var(--text-title-weight)}
 .dlg-head p{margin:0;font-size:var(--text-label-size);line-height:var(--text-label-line);color:var(--color-text-muted)}
 .dlg-foot{display:flex;align-items:center;justify-content:space-between;gap:var(--space-4);padding-top:var(--space-5);border-top:var(--border-width) solid var(--color-border)}
-.dlg-hint{font-size:var(--text-caption-size);line-height:var(--text-caption-line);color:var(--color-text-muted);white-space:nowrap}
+.dlg-hint{font-size:var(--text-label-size);line-height:var(--text-label-line);color:var(--color-text-muted);white-space:nowrap}
 .kbd{display:inline-flex;align-items:center;justify-content:center;min-width:calc(var(--space-5) - var(--space-1));height:calc(var(--space-5) - var(--space-1));padding:0 var(--space-1);border:var(--border-width) solid var(--color-border);border-radius:var(--radius-xs);font:var(--font-weight-medium) var(--text-caption-size)/1 var(--font-family);color:var(--color-text-muted);background:var(--color-bg)}
 .btn-primary .kbd{border-color:transparent;background:transparent;color:inherit;opacity:0.7}
 /* sweep rows */
@@ -216,13 +217,15 @@ input.inbox{padding:0 var(--space-3)}
 /* add box */
 .add-main{width:100%;height:calc(var(--size-control) + var(--space-3));padding:0 var(--space-4);font-size:var(--text-title-size);font-weight:var(--font-weight-regular)}
 .add-rows{display:flex;flex-direction:column;gap:var(--space-4)}
-.add-row{display:grid;grid-template-columns:calc(var(--space-7) + var(--space-2)) minmax(0,1fr);align-items:center;gap:var(--space-4)}
+.add-row{display:flex;flex-direction:column;align-items:flex-start;gap:var(--space-2)}
+.add-row>.add-pair{width:100%}
 .add-row>.add-label{font-size:var(--text-label-size);line-height:var(--text-label-line);font-weight:var(--font-weight-medium);color:var(--color-text-muted);white-space:nowrap}
 .add-pair{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:var(--space-3)}
 .add-panel{display:none}
 .dlg:has(.t-task:checked) .p-task,.dlg:has(.t-habit:checked) .p-habit,.dlg:has(.t-goal:checked) .p-goal{display:flex}
-.add-go{display:none}
+.add-go,.add-hint{display:none}
 .dlg:has(.t-task:checked) .go-task,.dlg:has(.t-habit:checked) .go-habit,.dlg:has(.t-goal:checked) .go-goal{display:inline-flex}
+.dlg:has(.t-task:checked) .h-task,.dlg:has(.t-habit:checked) .h-habit,.dlg:has(.t-goal:checked) .h-goal{display:block}
 select.inbox{appearance:none;padding-right:calc(var(--space-3) + var(--space-5));background:var(--color-surface-raised) no-repeat right var(--space-3) center/16px url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238A8A87' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");cursor:pointer}
 .days{display:flex;gap:var(--space-2)}
 .day-tog{position:relative;display:inline-flex;align-items:center;justify-content:center;width:var(--size-control);height:var(--size-control);padding-top:calc(2 * var(--label-optical-offset));border:var(--border-width) solid var(--color-border-strong);border-radius:var(--radius-pill);font:var(--font-weight-medium) var(--text-label-size)/var(--line-tight) var(--font-family);color:var(--color-text-muted);cursor:pointer}
