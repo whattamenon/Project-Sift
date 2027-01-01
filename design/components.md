@@ -1,6 +1,6 @@
 # Components
 
-First set, 2027-01-01. Each component is built only from the tokens in `tokens.css`. See them all, in their states, on `system/index.html`.
+First set, 2027-01-01. Each component is built only from the tokens in `tokens.css`, and its styles live in `components.css`. See them all, in their states, on `system/index.html`. The day view in `screens/day.html` is built only from these.
 
 The layout and UI may still change (Sid, 2027-01-01), so each component is self-contained. It knows nothing about where it sits on the page, and a change to one doesn't touch the others.
 
@@ -26,6 +26,7 @@ The layout and UI may still change (Sid, 2027-01-01), so each component is self-
 - **Purpose:** one task in the Today list.
 - **Anatomy:** drag handle, checkbox, title, then tomorrow and delete icon buttons on the right.
 - **States:** unchecked, checked (muted and struck through), hover (quiet fill, icons show), keyboard focus (icons show), long title (one line, ends in an ellipsis, full text on hover).
+- **Options:** a tag after the title, like "Moved 3 times"; no drag handle, for lists that aren't reordered (Someday). The hover icons take no space until they show, so titles get the full width.
 - **Tokens:** `--size-row` (52), `--space-1`, `--color-border` (row line), `--color-surface-muted`, `--radius-sm`, `--color-text-muted`, `--text-body-*`.
 
 ## Add a task

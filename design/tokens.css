@@ -78,7 +78,8 @@
   --shadow-popover: 0 8px 24px rgba(0, 0, 0, 0.12);
 }
 
-[data-theme="dark"] {
+[data-theme="dark"],
+.theme-scope:has(.theme-dark:checked) {
   --color-bg: #161615;
   --color-surface: #1F1F1E;
   --color-surface-raised: #2A2A28;
