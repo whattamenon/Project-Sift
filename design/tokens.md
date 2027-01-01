@@ -1,8 +1,8 @@
 # Design tokens
 
-First draft, 2027-01-01. Taken from the day view in H1 Clean white. This is built to change: Sid said "this does not have to be the final", so the look changes here, in one place.
+First draft, 2027-01-01, approved by Sid ("Looks good, components"). Taken from the day view in H1 Clean white. Built to change: the look changes here, in one place.
 
-Names say what a value is for. Components use only these names. The values themselves live in `tokens.css`.
+Names say what a value is for. Components use only these names. The values live in `tokens.css`. See them all on `system/index.html`.
 
 ## Colour
 
@@ -10,23 +10,23 @@ Names say what a value is for. Components use only these names. The values thems
 |---|---|---|---|---|
 | `--color-bg` | `#FFFFFF` | TODO | Root of the day view |  |
 | `--color-surface` | `#F6F6F5` | TODO | Side cards, habit pills |  |
-| `--color-surface-raised` | `#FFFFFF` | TODO | Date picker popover | Proposed: the popover uses #F6F6F5 on H1 today |
-| `--color-surface-muted` | `#EFEFED` | TODO | Stuck prompt, selected mood |  |
+| `--color-surface-raised` | `#FFFFFF` | TODO | Date picker popover | White with a shadow, so it lifts off the cards |
+| `--color-surface-muted` | `#EFEFED` | TODO | Stuck prompt, selected mood, hover |  |
 | `--color-border` | `#E5E5E3` | TODO | Row dividers, inputs, calendar divider |  |
-| `--color-border-strong` | `#A3A3A0` | TODO | Empty checkboxes | Not for text: 2.5:1 on white |
+| `--color-border-strong` | `#8A8A87` | TODO | Empty checkboxes | Darkened from #A3A3A0 so checkbox edges reach 3:1 on white |
 | `--color-text` | `#1A1A1A` | TODO | Tasks, headings, numbers |  |
 | `--color-text-muted` | `#5F5F5F` | TODO | Labels, counts, section titles |  |
-| `--color-text-subtle` | `#767674` | TODO | Input placeholders | Proposed, not used yet. 4.5:1 on white |
+| `--color-text-subtle` | `#767674` | TODO | Input placeholders | 4.5:1 on white |
 | `--color-action` | `#1A1A1A` | TODO | Today tab, + Add anything, today marker |  |
 | `--color-on-action` | `#F6F6F5` | TODO | Button labels, today's number |  |
 | `--color-accent` | `#4F7A5C` | TODO | Ticked tasks and habits |  |
 | `--color-on-accent` | `#FFFFFF` | TODO | Tick inside done boxes |  |
-| `--color-accent-soft` | `#E8F0EA` | TODO | Nothing yet | Proposed, not used yet |
+| `--color-accent-soft` | `#E8F0EA` | TODO | Kept for later |  |
 | `--color-sticky` | `#F6E9C4` | TODO | Sticky note card | Stays yellow in dark mode |
 | `--color-sticky-text` | `#23211D` | TODO | Sticky note text |  |
 | `--color-sticky-muted` | `#5E5A52` | TODO | Sticky note card title |  |
-| `--color-danger` | `#B3261E` | TODO | Delete icon on hover | Proposed, delete is grey today |
-| `--color-focus` | `#4F7A5C` | TODO | Keyboard focus outline | Proposed: 2px ring in accent |
+| `--color-danger` | `#B3261E` | TODO | Delete icon on hover |  |
+| `--color-focus` | `#4F7A5C` | TODO | Keyboard focus outline, 2px |  |
 
 ## Spacing
 
@@ -36,8 +36,8 @@ Every padding, gap and margin uses this scale.
 |---|---|---|
 | `--space-1` | 4px | Calendar cell gaps, arrow pairs |
 | `--space-2` | 8px | Pill gaps, nav gaps, header groups |
-| `--space-3` | 12px | Row gaps inside task rows, pill padding |
-| `--space-4` | 16px | Card body gaps, side padding of buttons |
+| `--space-3` | 12px | Gaps inside task rows, pill padding |
+| `--space-4` | 16px | Card body gaps, button side padding |
 | `--space-5` | 24px | Card padding, column gaps in cards |
 | `--space-6` | 32px | Column gaps, section gaps, page top |
 | `--space-7` | 48px | Page side and bottom padding |
@@ -48,29 +48,33 @@ Inter, weights 400, 500 and 600. Numbers use tabular figures.
 
 | Token | Size | Line height | Weight | Where it's used | Note |
 |---|---|---|---|---|---|
-| `--text-caption` | 12px | 1.4 | 500 | Weekday letters, small labels | 13px labels and the 'Moved 3 times' tag rounded to 12 |
+| `--text-caption` | 12px | 1.4 | 500 | Weekday letters, small labels | 13px labels rounded to 12 |
 | `--text-label` | 14px | 1.4 | 500 | Section titles, counts, buttons, calendar numbers |  |
 | `--text-body` | 16px | 1.4 | 400 | Tasks, goals, Someday, habits | 15px goal and Someday text rounded to 16 |
-| `--text-title` | 20px | 1.3 | 600 | Today and Habits headings | 22px Today and 18px Habits merged to 20 |
+| `--text-title` | 20px | 1.3 | 600 | Today and Habits headings | 22px and 18px headings merged to 20 |
 | `--text-heading` | 24px | 1.3 | 500 | Date and time headline |  |
 
 ## Radius
 
 | Token | Value | Where it's used |
 |---|---|---|
-| `--radius-sm` | 8px | Calendar cells, today marker, inputs |
-| `--radius-md` | 12px | Stuck prompt, menus |
+| `--radius-xs` | 6px | Checkboxes |
+| `--radius-sm` | 8px | Calendar cells, today marker, inputs, small icon buttons |
+| `--radius-md` | 12px | Stuck prompt, sticky field |
 | `--radius-lg` | 16px | Cards, date picker popover |
-| `--radius-pill` | 999px | Buttons, pills, nav tabs (24px today) |
+| `--radius-pill` | 999px | Buttons, pills, nav tabs |
 
-## Sizes
+## Sizes and borders
 
 | Token | Value | Where it's used |
 |---|---|---|
-| `--size-control-sm` | 32px | Calendar cells, month arrows |
-| `--size-control` | 44px | Buttons, icon buttons, pills, mood faces |
+| `--size-control-sm` | 32px | Calendar cells, month arrows, dropdowns |
+| `--size-control` | 44px | Buttons, icon buttons, pills, mood faces, fields |
 | `--size-row` | 52px | Task rows |
-| `--size-checkbox` | 22px | Checkboxes |
+| `--size-checkbox` | 24px | Checkboxes, inside a 44px hit area |
+| `--border-width` | 1px | Hairlines and field outlines |
+| `--border-width-control` | 1.5px | Checkbox outline |
+| `--focus-width` | 2px | Focus ring |
 
 ## Shadow
 
@@ -81,7 +85,8 @@ Inter, weights 400, 500 and 600. Numbers use tabular figures.
 ## Merged or rounded from H1
 
 - Type: 13px became 12px, 15px became 16px, 17px (the Planner name) became 16px semibold, and 18px and 22px headings became 20px.
-- Line height: 1.5 on the stuck prompt and sticky note became 1.4, so all running text shares one value.
-- Radius: 24px buttons and pills became a true pill (999px). They look the same at 44px tall.
-- Proposed, not used yet: `text-subtle`, `accent-soft`, `danger`, `focus`, and a white `surface-raised` for the popover.
-- Spacing needed no rounding: H1 already used only 4, 8, 12, 16, 24, 32 and 48.
+- Line height: 1.5 on the stuck prompt and sticky note became 1.4.
+- Radius: 24px buttons and pills became a true pill (999px).
+- Checkbox: 22px and nearly round became a 24px square with 6px corners and a darker outline (Sid: "checkboxes look too tiny and not square").
+- The popover is white (`surface-raised`) with a shadow, not the grey card colour.
+- Spacing needed no rounding.

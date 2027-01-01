@@ -2,9 +2,10 @@
 
 Tokens and component specs go here once the foundations are settled.
 
-- `tokens.css` and `tokens.md`: colour, spacing, type, radii, sizes and shadow, named by role (first draft)
+- `tokens.css` and `tokens.md`: colour, spacing, type, radii, sizes and shadow, named by role (v1, approved)
 - `components/`: one spec per component with its states
-- `system/index.html`: the design system page. Open it in a browser to see every token.
+- `components.md`: each component's purpose, parts, states and the tokens it uses
+- `system/index.html`: the design system page. Open it in a browser to see every token and component.
 
 ## Known component requirements
 

@@ -4,6 +4,9 @@ Newest first. Each entry: date, decision, and why or who said it.
 
 ## 2027-01-01, foundations
 
+- Design tokens v1 approved as they stand, including the merged and new values. (Sid: "Looks good, components".)
+- Checkboxes are 24px rounded squares (6px corners, 1.5px outline) inside a 44px hit area, filled green with a white tick when done. (Sid: "checkboxes look too tiny and not square. fix it".) The outline colour was darkened so it reaches 3:1 contrast on white.
+- First component set added to the design system page and design/components.md. Components are self-contained, because the layout and UI may still change.
 - The planner is called Project Sift. It replaces the working name Project Dumper. (Sid: "Call it Project Sift.") The GitHub repo keeps its old name until Sid renames it.
 - Look for now: layout H (split: open greeting and Today list in the middle, cards in the side columns) with the H1 Clean white colours and Inter. The paper background is dropped. (Sid: "H1 clean white.")
 - Header shows the date and time instead of a greeting, at 24px. Ontario and Berlin times sit above the calendar, with a divider between them and the month.

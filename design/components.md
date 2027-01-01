@@ -1,0 +1,107 @@
+# Components
+
+First set, 2027-01-01. Each component is built only from the tokens in `tokens.css`. See them all, in their states, on `system/index.html`.
+
+The layout and UI may still change (Sid, 2027-01-01), so each component is self-contained. It knows nothing about where it sits on the page, and a change to one doesn't touch the others.
+
+## Button
+
+- **Purpose:** every button in the planner.
+- **Anatomy:** label, icon or both; one row, never wraps.
+- **Kinds:** primary (main action, like Add anything), secondary (outlined, like Pick a day), ghost (no border, like Drop or the date), icon only (tomorrow, delete, arrows).
+- **States:** default, hover, focus, disabled.
+- **Tokens:** `--size-control` (44), `--size-control-sm` (32, calendar arrows), `--space-4` side padding, `--radius-pill`, `--radius-sm` on small icon buttons, `--text-label-*`, `--color-action`, `--color-on-action`, `--color-border`, `--color-surface-muted` (hover), `--color-danger` (delete hover), `--color-focus`, `--focus-width`.
+
+## Checkbox
+
+- **Purpose:** ticks off a task or habit.
+- **Anatomy:** a real checkbox input, hidden, over a 24px rounded square; the tick is white.
+- **States:** unchecked, checked, focus.
+- **Size:** 24px box inside a 44px hit area, centred on the row's text.
+- **Tokens:** `--size-checkbox` (24), `--size-control` (hit area), `--radius-xs` (6), `--border-width-control` (1.5px), `--color-border-strong`, `--color-accent` (checked fill), `--color-on-accent` (tick), `--color-focus`.
+
+## Task row
+
+- **Purpose:** one task in the Today list.
+- **Anatomy:** drag handle, checkbox, title, then tomorrow and delete icon buttons on the right.
+- **States:** unchecked, checked (muted and struck through), hover (quiet fill, icons show), keyboard focus (icons show), long title (one line, ends in an ellipsis, full text on hover).
+- **Tokens:** `--size-row` (52), `--space-1`, `--color-border` (row line), `--color-surface-muted`, `--radius-sm`, `--color-text-muted`, `--text-body-*`.
+
+## Add a task
+
+- **Purpose:** the last row of the Today list.
+- **Anatomy:** plus icon lined up with the checkboxes above, text field with a placeholder.
+- **Tokens:** `--size-row`, `--size-control`, `--color-text-subtle` (placeholder), `--text-body-*`.
+
+## Goal row
+
+- **Purpose:** one goal in the This week or This month card.
+- **Anatomy:** name on the left, count on the right. No bars or dots.
+- **Variants:** counted ("3 of 5") and open-ended ("6 done").
+- **Rules:** one line; the name ends in an ellipsis, the count never wraps and uses tabular figures.
+- **Tokens:** `--space-4` gap, `--text-body-*`, `--text-label-size`, `--color-text-muted`.
+
+## Habit pill
+
+- **Purpose:** a habit to tick off today.
+- **Anatomy:** checkbox and name in a pill.
+- **States:** off, on.
+- **Tokens:** `--size-control`, `--radius-pill`, `--color-surface`, `--color-border`, plus the checkbox tokens.
+
+## Side card
+
+- **Purpose:** the shell for every side card (check-in, goals, calendar, Someday, sticky note).
+- **Anatomy:** header with the card name and a chevron, then the body. The header is a button that collapses the card.
+- **States:** open, closed.
+- **Tokens:** `--color-surface`, `--radius-lg`, `--space-5` padding, `--space-4` body gap, `--text-label-*`, `--color-text-muted`.
+
+## Mini calendar
+
+- **Purpose:** the month at a glance, with two other time zones.
+- **Anatomy:** Ontario and Berlin times, a divider, month name with previous and next arrows, a 7-column grid of 32px days.
+- **States:** day, day hover, today (filled rounded square).
+- **Tokens:** `--size-control-sm` (day cells and arrows), `--space-1` grid gap, `--radius-sm` (today), `--color-action` and `--color-on-action` (today), `--color-border` (divider), `--text-label-size`, `--text-caption-size` (weekday letters).
+
+## Date picker
+
+- **Purpose:** open any past or future day from the date between the day arrows.
+- **Anatomy:** previous arrow, month and year dropdowns, next arrow, the month grid (same as the mini calendar), then a hint and a Today link.
+- **States:** closed (ghost button with the date), open (popover). Esc closes it.
+- **Tokens:** `--color-surface-raised`, `--shadow-popover`, `--radius-lg`, `--space-5` padding, `--size-control-sm` (dropdowns), `--radius-sm`, plus the mini calendar tokens.
+
+## Stuck-task prompt
+
+- **Purpose:** shows under Today when a task has moved 3 times.
+- **Anatomy:** one sentence, then Pick a day (primary) and Drop (secondary).
+- **Tokens:** `--color-surface-muted`, `--radius-md`, `--space-4` and `--space-5` padding, `--text-label-size`, plus the button tokens.
+
+## Sticky note
+
+- **Purpose:** one note kept for the day.
+- **Anatomy:** side card shell in yellow, with a text area.
+- **Tokens:** `--color-sticky`, `--color-sticky-text`, `--color-sticky-muted` (title), plus the side card tokens.
+
+## Check-in fields
+
+- **Purpose:** the morning check-in.
+- **Anatomy:** wake time, sleep score (0 to 100) and steps in three equal columns, then three mood faces.
+- **States:** field empty (placeholder) or filled; mood face off or picked (one at a time).
+- **Tokens:** `--size-control` (fields and faces), `--space-4` and `--space-2` gaps, `--color-border` (field line), `--radius-pill` (faces), `--focus-width` (picked face outline), `--text-caption-size` (labels).
+
+## How was your day?
+
+- **Purpose:** one sentence at the end of the day. Not a journal.
+- **Anatomy:** a single-line text field with a bottom line.
+- **Tokens:** `--size-control`, `--color-border`, `--color-text-subtle`, `--text-body-*`.
+
+## Unified from H1
+
+These differed across the day view and now follow one rule:
+
+- Icon buttons had 24, 16 and 8px corners; now pill, or `--radius-sm` for 32px arrows.
+- Fields were 40, 48 and 32px tall; now 44, with 32 for dropdowns.
+- Checkboxes were 22px and nearly round; now a 24px square with 6px corners.
+- The stuck prompt had 12px corners beside 16px cards; it keeps `--radius-md` on purpose, since it sits inside a card.
+- Day arrows were bordered in one place and borderless in another; now secondary for the day arrows and ghost for small calendar arrows.
+- H1 had no focus state; every control now has the same focus ring.
+- The popover used the grey card colour; it's now white with a shadow.

@@ -1,4 +1,4 @@
-/* Project Sift design tokens, first draft (2027-01-01).
+/* Project Sift design tokens, first draft (2027-01-01), approved by Sid.
  * Taken from the day view in H1 Clean white. Names say what a value is for, not what it looks like.
  * Dark mode is for later: each colour has a TODO in design/tokens.md. */
 
@@ -9,7 +9,7 @@
   --color-surface-raised: #FFFFFF; /* Popovers */
   --color-surface-muted: #EFEFED; /* Quiet fills */
   --color-border: #E5E5E3; /* Hairlines */
-  --color-border-strong: #A3A3A0; /* Control outlines */
+  --color-border-strong: #8A8A87; /* Control outlines */
   --color-text: #1A1A1A; /* Main text */
   --color-text-muted: #5F5F5F; /* Secondary text */
   --color-text-subtle: #767674; /* Placeholders */
@@ -56,6 +56,7 @@
   --line-tight: 1; /* Numbers in cells and buttons */
 
   /* Radius */
+  --radius-xs: 6px;
   --radius-sm: 8px;
   --radius-md: 12px;
   --radius-lg: 16px;
@@ -65,7 +66,10 @@
   --size-control-sm: 32px;
   --size-control: 44px;
   --size-row: 52px;
-  --size-checkbox: 22px;
+  --size-checkbox: 24px;
+  --border-width: 1px;
+  --border-width-control: 1.5px; /* Checkbox outline */
+  --focus-width: 2px;
 
   /* Shadow */
   --shadow-popover: 0 8px 24px rgba(0, 0, 0, 0.12);
