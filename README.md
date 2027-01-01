@@ -1,4 +1,4 @@
-# Project Dumper
+# Project Sift
 
 Working name. A personal planner, built like a product, with one user: Sid.
 
