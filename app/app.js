@@ -93,7 +93,7 @@ function taskRow(t, { handle = true, someday = false } = {}) {
     + `<button class="btn btn-icon btn-danger" type="button" data-act="delete" aria-label="Delete ${E(t.title)}" title="Delete">${I.trash}</button></span></div>`;
 }
 function taskList(list, { someday = false, add = true, date = '' } = {}) {
-  const empty = someday ? '<p class="empty empty-none">Tasks with no date land here.</p>' : '<p class="empty empty-none">Nothing planned for today.</p><p class="empty empty-done">All done for today.</p>';
+  const isT = date === today(), empty = someday ? '<p class="empty empty-none">Tasks with no date land here.</p>' : `<p class="empty empty-none">Nothing planned${isT ? ' for today' : ''}.</p><p class="empty empty-done">All done${isT ? ' for today' : ''}.</p>`;
   const a = add ? `<label class="add"><span class="add-icon">${I.plus}</span><input type="text" placeholder="Add a task" aria-label="Add a task" data-act="add-task" data-date="${date}" id="add-${date}"></label>` : '';
   return `<div class="list${someday ? ' list-nohandle' : ''}" aria-label="${someday ? 'Someday' : 'Tasks'}" data-list="${someday ? '' : date}">` + list.map(t => taskRow(t, { handle: !someday, someday })).join('') + empty + a + '</div>';
 }
@@ -120,7 +120,7 @@ function header() {
   const v = R.view, d = R.date;
   const label = v === 'day' ? dmy(d) : v === 'week' ? `${dm(d)} – ${dm(add(d, 6))}` : `${MON[parse(d).getMonth()]} ${parse(d).getFullYear()}`;
   const unit = v;
-  const nav = [['Today', 'day'], ['Week', 'week'], ['Month', 'month']].map(([t, k]) => `<a href="${link(k, k === v ? d : (v === 'day' ? d : today()))}" class="navpill${k === v ? ' is-on' : ''}"${k === v ? ' aria-current="page"' : ''}>${t}</a>`).join('');
+  const nav = [['Today', 'day'], ['Week', 'week'], ['Month', 'month']].map(([t, k]) => `<a href="${link(k, k === 'day' ? today() : d)}" class="navpill${k === v ? ' is-on' : ''}"${k === v ? ' aria-current="page"' : ''}>${t}</a>`).join('');
   const sw = SWITCH.replace('class="theme-dark"', `class="theme-dark" data-act="theme"${S.meta.theme === 'dark' ? ' checked' : ''}`);
   return `<header class="day-head"><div class="day-head-left"><span class="wordmark">Sift</span><nav class="navpills" aria-label="Views">${nav}</nav></div>`
     + `<div class="day-head-right">${sw}<button class="btn btn-icon btn-outline" type="button" data-act="prev" aria-label="Previous ${unit}">${I.left}</button>`
@@ -146,7 +146,7 @@ function dayView() {
   const col = (h, gs, none) => `<div class="pair-col"><h3>${h}</h3>` + (gs.length ? rows(gs.map(g => goalRow(g.name, goalText(g)))) : `<p class="card-sub is-empty">${none}</p>`) + '</div>';
   const isToday = d === today();
   const main = `<main class="col col-main"><h1 class="headline">${long(d)}${isToday ? ` <time data-clock>${hm()}</time>` : ''}</h1>`
-    + csec('Today', taskList(list, { date: d }) + stuckHtml, list.length ? `${done} of ${list.length} done` : '', 'today')
+    + csec(isToday ? 'Today' : 'Tasks', taskList(list, { date: d }) + stuckHtml, list.length ? `${done} of ${list.length} done` : '', 'today')
     + csec('Habits', pills, habits.length ? `${hOn} of ${habits.length} done` : '', 'habits')
     + csec('Goals', `<div class="pair">${col('This week', gw, 'No goals this week.')}${col('This month', gm, 'No goals this month.')}</div>`, `${gw.length} this week, ${gm.length} this month`, 'goals')
     + `<input class="inbox dayline" type="text" placeholder="How was your day?" aria-label="How was your day?" value="${E(dd.line || '')}" data-act="dayline" id="dayline"></main>`;
@@ -452,7 +452,7 @@ root.addEventListener('click', onClick);
 document.addEventListener('change', onChange);
 document.addEventListener('input', onInput);
 document.addEventListener('keydown', onKey);
-window.addEventListener('hashchange', () => { readHash(); closePop(false); render(); });
-readHash(); if (!location.hash) history.replaceState(null, '', link('day', today()));
+window.addEventListener('hashchange', () => { readHash(); calMonth = monthStart(R.date); closePop(false); render(); });
+readHash(); calMonth = monthStart(R.date); if (!location.hash) history.replaceState(null, '', link('day', today()));
 render(); maybeSweep();
 })();
