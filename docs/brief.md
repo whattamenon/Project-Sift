@@ -19,6 +19,7 @@ Sid alone, for now. It is built like a product so it can grow later without a re
 - Take a daily check-in: wake time, sleep score (0 to 100), steps and mood (three faces).
 - Ask "How was your day?" for one line, plus a sticky note for that day.
 - Show a clock and a calendar to jump to any date.
+- Open any past or future day from a date picker on the header date.
 - Offer a morning sweep for yesterday's leftovers.
 - Use one add box for tasks, habits and goals.
 - Let tasks be reordered with drag handles.
