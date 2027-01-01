@@ -109,7 +109,7 @@ function calGrid(month, { picked = '', act = 'cal-day' } = {}) {
 function field(metric, label, icon, value, ph) {
   const st = band(metric, value), id = 'ci-' + metric;
   return `<div class="field" data-metric="${metric}"${st ? ` data-state="${st}"` : ''}><label class="field-label" for="${id}">${I[icon]}<span>${label}</span></label>`
-    + `<label class="inbox" for="${id}"><input id="${id}" type="text" value="${E(value ?? '')}" placeholder="${E(ph)}" aria-describedby="${id}-w" inputmode="numeric" maxlength="${{ wake: 5, sleep: 3, steps: 6 }[metric]}" autocomplete="off" data-act="checkin" data-metric="${metric}"></label>`
+    + `<label class="inbox" for="${id}"><input id="${id}" type="text" value="${E(value ?? '')}" placeholder="${E(ph)}" aria-describedby="${id}-w" inputmode="numeric" maxlength="${{ wake: 5, sleep: 3, steps: 5 }[metric]}" autocomplete="off" data-act="checkin" data-metric="${metric}"></label>`
     + `<span class="chip-word" id="${id}-w">${st ? WORD[st] : ''}</span></div>`;
 }
 const FACES = [['Low', 'M8.5 16.5c2-1.5 5-1.5 7 0'], ['Okay', 'M9 15.5h6'], ['Good', 'M8.5 14.5c2 2 5 2 7 0']];
@@ -327,7 +327,7 @@ function onChange(e) {
   else if (a === 'theme') { S.meta.theme = el.checked ? 'dark' : 'light'; save(); document.documentElement.dataset.theme = S.meta.theme; }
 }
 // ---------- field rules: bad characters never get in ----------
-const HINT = { wake: 'Use hh:mm', sleep: '0 to 100', steps: 'Numbers only', weight: 'Like 72.5' };
+const HINT = { wake: 'Use hh:mm', sleep: '0 to 100', steps: 'Digits only', weight: 'Like 72.5' };
 function cleanWake(raw) {
   let out = '';
   for (const c of raw.replace(/\D/g, '')) {
@@ -343,7 +343,7 @@ function cleanWake(raw) {
 function cleanField(kind, raw) {
   if (kind === 'wake') return cleanWake(raw);
   if (kind === 'sleep') { const d = raw.replace(/\D/g, '').slice(0, 3); return d === '' || +d <= 100 ? String(d === '' ? '' : +d) : null; }
-  if (kind === 'steps') { const d = raw.replace(/\D/g, '').replace(/^0+(?=\d)/, '').slice(0, 6); return d; }
+  if (kind === 'steps') { const d = raw.replace(/\D/g, '').replace(/^0+(?=\d)/, '').slice(0, 5); return d; }
   if (kind === 'weight') { const m = /^(\d{0,3})(?:[.,](\d?))?$/.exec(raw.trim()); return m ? m[1] + (raw.includes('.') || raw.includes(',') ? '.' + (m[2] || '') : '') : null; }
   return raw;
 }
