@@ -45,6 +45,28 @@ The layout and UI may still change (Sid, 2027-01-01), so each component is self-
 - **Behaviour:** shows by itself from what's in the list; untick a task and "All done" goes away.
 - **Tokens:** `--size-row`, `--color-text-muted`, `--color-border`, `--text-body-size`; indented to line up with task titles.
 
+## Habit week row
+
+- **Purpose:** one habit across the week, in the week view.
+- **Anatomy:** name and count on the first line ("3 of 7"), seven dots below, under a row of day letters.
+- **States per dot:** done (filled), missed (empty ring), today (ringed), still to come (dashed). Each has its own shape, so it reads without colour; each dot has an accessible name like "Tue missed".
+- **Tokens:** `--space-3` (dot), `--border-width-control`, `--color-accent`, `--color-border-strong`, `--color-text`, `--text-label-size`, `--text-caption-size`.
+
+## Week day
+
+- **Purpose:** one day's tasks in the week view.
+- **Anatomy:** a small head with the day and date ("Friday 1 Jan · Today") and the task count, then task rows. An empty day shows "Nothing planned."
+- **Tokens:** `--size-control-sm` (head), `--text-label-size`, `--color-text-muted`; task rows as above.
+
+## Month grid
+
+- **Purpose:** the month at a glance in the month view.
+- **Anatomy:** weekday names, then one cell per day: the date, a task count ("4 tasks") and a "Due" marker. The due item's name is in the cell's accessible name and in the Due this month card, so nothing is cut off. Days from the months either side are greyed.
+- **States:** day, hover, today (filled rounded square on the date), outside the month.
+- **Tokens:** `--size-control` (cell height is twice it), `--size-control-sm` (date), `--radius-sm`, `--color-border`, `--color-action`, `--color-on-action`, `--color-text-subtle`, `--text-caption-size`.
+
+Counts (Done, Pending, Stuck) and Due this month reuse the goal row: a name on the left and a number or date on the right.
+
 ## Add a task
 
 - **Purpose:** the last row of the Today list.

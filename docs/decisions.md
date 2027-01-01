@@ -4,6 +4,8 @@ Newest first. Each entry: date, decision, and why or who said it.
 
 ## 2027-01-01, foundations
 
+- UI copy from the copy review, all first options (Sid: "Take your picks and move ahead"): empty Today "Nothing planned for today."; empty Someday "Tasks with no date land here."; stuck prompt "“Book a haircut” has moved 3 times. Pick a day or drop it?"; the stuck prompt's second button is "Delete"; check-in words "On track / Close / Behind"; check-in placeholders "07:00 / 0–100 / 0"; day line "How was your day?"; drag tooltip "Drag to move, or Alt + ↑/↓"; Someday tooltip "Plan for tomorrow".
+- Week and month views drafted from the components, with the layout choices still open for Sid.
 - Audit choices (Sid, in one reply): nav pills stay 36px as their own size ("keep 36"); "Pick a day" and "Drop" stay as they are ("No."); Alt+↑/↓ moves the focused task ("Alt+ arrows"); empty states for no tasks, all done and empty Someday ("yes"); buttons and pills shrink slightly when pressed, not with Reduce Motion ("yes"); the header wordmark is Sift ("Sift").
 - Button, nav pill and habit pill labels sit 1px below geometric centre, set by one token. (Sid: "optically vertically center text. slightly above now.")
 - Audit fixes (design critique, polish, design system and accessibility passes; Sid: "Run all four"): placeholder grey darkened to pass 4.5:1 on cards; field underlines use the stronger border so inputs pass 3:1; the sticky note placeholder uses its own colour; every hard-coded size in components.css now comes from a token; new tokens for focus offset, disabled opacity, motion, nav pill height and popover width.

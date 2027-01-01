@@ -6,7 +6,7 @@ Tokens and component specs go here once the foundations are settled.
 - `components/`: one spec per component with its states
 - `components.md`: each component's purpose, parts, states and the tokens it uses
 - `components.css`: the components' styles, shared by the design system page and the screens
-- `screens/day.html`: the day view, built only from tokens and components. Its Dark check box switches the theme for checking.
+- `screens/day.html`, `screens/week.html`, `screens/month.html`: the three views, built only from tokens and components. The nav links them, and the theme switch in the header shows dark mode.
 - `system/index.html`: the design system page. Open it in a browser to see every token and component.
 
 ## Known component requirements
