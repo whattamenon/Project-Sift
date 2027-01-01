@@ -83,6 +83,7 @@ Inter, weights 400, 500 and 600. Numbers use tabular figures.
 | `--border-width-control` | 1.5px | Checkbox outline |
 | `--focus-width` | 2px | Focus ring |
 | `--focus-offset` | 2px | Gap between a control and its focus ring |
+| `--label-optical-offset` | 1px | Moves button, nav pill and habit pill labels down, because Inter's capitals read slightly high when centred |
 
 ## State and motion
 

@@ -76,6 +76,7 @@
   --border-width-control: 1.5px; /* Checkbox outline */
   --focus-width: 2px;
   --focus-offset: 2px;
+  --label-optical-offset: 1px; /* Moves button and pill labels down so Inter looks centred */
 
   /* State and motion */
   --opacity-disabled: 0.4;

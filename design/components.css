@@ -1,6 +1,6 @@
 /* Project Sift components. Built only from tokens.css. See design/components.md. */
 :focus-visible{outline:var(--focus-width) solid var(--color-focus);outline-offset:var(--focus-offset)}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:var(--space-2);height:var(--size-control);padding:0 var(--space-4);border:var(--border-width) solid transparent;border-radius:var(--radius-pill);background:transparent;color:var(--color-text);font:var(--font-weight-medium) var(--text-label-size)/var(--line-tight) var(--font-family);white-space:nowrap;cursor:pointer}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:var(--space-2);height:var(--size-control);padding:calc(2 * var(--label-optical-offset)) var(--space-4) 0;border:var(--border-width) solid transparent;border-radius:var(--radius-pill);background:transparent;color:var(--color-text);font:var(--font-weight-medium) var(--text-label-size)/var(--line-tight) var(--font-family);white-space:nowrap;cursor:pointer}
 .btn:disabled{opacity:var(--opacity-disabled);cursor:not-allowed}
 .btn.is-focus{outline:var(--focus-width) solid var(--color-focus);outline-offset:var(--focus-offset)}
 .btn-primary{background:var(--color-action);color:var(--color-on-action)}
@@ -8,7 +8,7 @@
 .btn-secondary{border-color:var(--color-border);background:var(--color-bg)}
 .btn-secondary:hover:not(:disabled),.btn-secondary.is-hover,.btn-ghost:hover:not(:disabled),.btn-ghost.is-hover,.btn-icon:hover:not(:disabled),.btn-icon.is-hover{background:var(--color-surface-muted)}
 .navpills{display:flex;gap:var(--space-2)}
-.navpill{display:inline-flex;align-items:center;justify-content:center;height:var(--size-nav);padding:0 var(--space-4);border-radius:var(--radius-pill);font:var(--font-weight-medium) var(--text-label-size)/var(--line-tight) var(--font-family);color:var(--color-text-muted);text-decoration:none;white-space:nowrap}
+.navpill{display:inline-flex;align-items:center;justify-content:center;height:var(--size-nav);padding:calc(2 * var(--label-optical-offset)) var(--space-4) 0;border-radius:var(--radius-pill);font:var(--font-weight-medium) var(--text-label-size)/var(--line-tight) var(--font-family);color:var(--color-text-muted);text-decoration:none;white-space:nowrap}
 .navpill:hover{background:var(--color-surface-muted)}
 .navpill.is-on{background:var(--color-action);color:var(--color-on-action)}
 .btn-icon{width:var(--size-control);padding:0;color:var(--color-text-muted)}
@@ -54,6 +54,7 @@
 .goal-count{flex:none;white-space:nowrap;font-size:var(--text-label-size);color:var(--color-text-muted);font-variant-numeric:tabular-nums}
 .pill{display:inline-flex;align-items:center;gap:var(--space-2);height:var(--size-control);padding:0 var(--space-3);font:var(--font-weight-medium) var(--text-label-size)/var(--line-tight) var(--font-family);border:var(--border-width) solid var(--color-border);border-radius:var(--radius-pill);background:var(--color-surface);white-space:nowrap;cursor:pointer}
 .pill .cbx{width:var(--size-checkbox);height:var(--size-checkbox)}
+.pill>span:last-child{position:relative;top:var(--label-optical-offset)}
 .card{background:var(--color-surface);border-radius:var(--radius-lg);padding:var(--space-5)}
 .card-head{display:flex;justify-content:space-between;align-items:center;min-height:var(--size-control-sm);cursor:pointer;list-style:none;font-size:var(--text-label-size);font-weight:var(--font-weight-medium);color:var(--color-text-muted)}
 .card-head::-webkit-details-marker{display:none}

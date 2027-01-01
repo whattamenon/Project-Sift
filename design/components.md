@@ -9,7 +9,7 @@ The layout and UI may still change (Sid, 2027-01-01), so each component is self-
 - **Purpose:** every button in the planner.
 - **Anatomy:** label, icon or both; one row, never wraps.
 - **Kinds:** primary (main action, like Add anything), secondary (outlined, like Drop), ghost (no border, like the date), nav pill (Today, Week, Month; 36px), icon only (tomorrow, delete, arrows).
-- **Centring:** the label sits in a flex box, centred both ways, with line height 1. With Inter that puts the capitals in the exact middle, so no manual nudges. Side padding is equal. Arrows and the plus are drawn icons, not text characters, because characters like ‹ › sit low.
+- **Centring:** the label sits in a flex box, centred both ways, with line height 1. That puts Inter's capitals in the exact middle, which still reads slightly high, so labels move down by `--label-optical-offset` (1px). Icon-only buttons stay geometric. Side padding is equal. Arrows and the plus are drawn icons, not text characters, because characters like ‹ › sit low.
 - **States:** default, hover, focus, disabled.
 - **Tokens:** `--size-control` (44), `--size-control-sm` (32, calendar arrows), `--space-4` side padding, `--radius-pill`, `--radius-sm` on small icon buttons, `--text-label-*`, `--color-action`, `--color-on-action`, `--color-border`, `--color-surface-muted` (hover), `--color-danger` (delete hover), `--color-focus`, `--focus-width`.
 
