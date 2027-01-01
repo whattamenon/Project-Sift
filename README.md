@@ -10,8 +10,12 @@ It covers a day, week and month view with goals, habits, tasks and a daily check
 - `docs/decisions.md`: a dated log of every decision
 - `docs/open-questions.md`: what still needs an answer
 - `docs/data-model.md`: what the planner stores and how each screen reads it (draft)
-- `design/`: design system tokens and component specs (to come)
-- `app/`: the app itself (empty until the build)
+- `design/`: design system tokens, components and the screen files
+- `app/`: the app itself. Plain HTML, CSS and JavaScript with no build step. It uses `design/tokens.css` and `design/components.css` directly and keeps its data in the browser (localStorage) until Supabase is set up.
+
+## Live app
+
+https://whattamenon.github.io/Project-Sift/ (GitHub Pages, from the `gh-pages` branch). Data stays in the browser you use it in.
 
 ## Design canvases
 

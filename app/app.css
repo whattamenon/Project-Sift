@@ -1,0 +1,50 @@
+/* Generated from the design files by gen_app.py. Layout comes from the screens; components from design/components.css. */
+/* Day view layout only. Every part inside is a component from components.css. */
+.theme-scope{background:var(--color-bg);color:var(--color-text);font-family:var(--font-family);font-size:var(--text-body-size);line-height:var(--text-body-line)}
+.day{box-sizing:border-box;display:flex;flex-direction:column;gap:var(--space-6);padding:var(--space-6) var(--space-7) var(--space-7)}
+.day *{box-sizing:border-box}
+.day-head{display:flex;align-items:center;justify-content:space-between;height:var(--size-control)}
+.day-head-left,.day-head-right{display:flex;align-items:center;gap:var(--space-2)}
+.day-head-left{gap:var(--space-6)}
+.wordmark{font-size:var(--text-body-size);font-weight:var(--font-weight-semibold);white-space:nowrap}
+.day-head-right .btn-primary{margin-left:var(--space-2)}
+.day-cols{display:grid;grid-template-columns:280px minmax(0,1fr) 296px;gap:var(--space-6);align-items:start}
+.col{display:flex;flex-direction:column;gap:var(--space-5);min-width:0}
+.col-main{gap:var(--space-6)}
+.headline{margin:0;font-size:var(--text-heading-size);line-height:var(--text-heading-line);font-weight:var(--text-heading-weight);white-space:nowrap}
+.headline time{color:var(--color-text-muted);font-variant-numeric:tabular-nums}
+.section{display:flex;flex-direction:column;gap:var(--space-4)}
+.section-head{display:flex;align-items:center;justify-content:space-between;min-height:var(--size-control-sm)}
+.section-head h2{margin:0;font-size:var(--text-title-size);line-height:var(--text-title-line);font-weight:var(--text-title-weight)}
+.section-head span{font-size:var(--text-label-size);color:var(--color-text-muted);white-space:nowrap}
+.list{display:flex;flex-direction:column}
+.pills{display:flex;flex-wrap:wrap;gap:var(--space-2)}
+.day-theme{margin-right:var(--space-4)}
+.col-side{position:sticky;top:var(--space-6);max-height:calc(100vh - 2 * var(--space-6));overflow-y:auto}
+.day-cols.two{grid-template-columns:280px minmax(0,1fr)}
+.day-cols.one{grid-template-columns:minmax(0,1fr)}
+.col-main{gap:var(--space-5)}
+.overlay{position:relative}
+.overlay>.day{pointer-events:none}
+.week-days{display:flex;flex-direction:column;gap:var(--space-5)}
+.section-head label{cursor:default}
+.day-cols.two-r{grid-template-columns:minmax(0,1fr) 296px}
+.counts .goal-count{font-size:var(--text-body-size);color:var(--color-text)}
+.month-main .mgrid{width:100%}
+
+/* App only: dialogs, popover picker, small states. */
+html,body{margin:0;background:var(--color-bg)}
+body{min-height:100vh}
+.day{max-width:1440px;margin:0 auto}
+dialog.dlg{margin:calc(var(--space-7) * 2) auto 0;position:fixed;inset:0 0 auto 0;font-family:var(--font-family);font-size:var(--text-body-size)}
+dialog.dlg:not([open]){display:none}
+dialog.dlg::backdrop{background:var(--color-scrim,rgba(26,26,26,.32))}
+.pop{position:fixed;z-index:20}
+.card-sub.is-empty{margin:0;color:var(--color-text-muted)}
+.hgrid td.is-off{color:var(--color-text-subtle)}
+.app-note{font-size:var(--text-caption-size);line-height:var(--text-caption-line);color:var(--color-text-muted)}
+.task[draggable=true]{cursor:default}
+.task.is-dragging{opacity:.4}
+.task.is-drop-above{box-shadow:0 -2px 0 var(--color-focus)}
+.task.is-drop-below{box-shadow:0 2px 0 var(--color-focus)}
+@media (max-width:1100px){.day-cols,.day-cols.two,.day-cols.two-r{grid-template-columns:minmax(0,1fr)}.col-side{position:static;max-height:none}}

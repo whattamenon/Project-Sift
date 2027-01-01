@@ -1,0 +1,458 @@
+// Sift: a planner for one person. Plain JS, no build step.
+// Data lives in localStorage for now (Supabase later), shaped like docs/data-model.md.
+(() => {
+'use strict';
+const I = window.PARTS.icon, SWITCH = window.PARTS.switch;
+const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const E = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const p2 = n => String(n).padStart(2, '0');
+const MON = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+const WDL = ['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];
+const WDN = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+
+// ---------- dates (local, as YYYY-MM-DD) ----------
+const iso = d => `${d.getFullYear()}-${p2(d.getMonth() + 1)}-${p2(d.getDate())}`;
+const parse = s => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d || 1); };
+const add = (s, n) => { const d = parse(s); d.setDate(d.getDate() + n); return iso(d); };
+const today = () => iso(new Date());
+const wdi = s => (parse(s).getDay() + 6) % 7; // Monday = 0
+const weekStart = s => add(s, -wdi(s));
+const monthStart = s => s.slice(0, 7) + '-01';
+const addMonths = (s, n) => { const d = parse(monthStart(s)); d.setMonth(d.getMonth() + n); return iso(d); };
+const daysIn = s => { const d = parse(monthStart(s)); return new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate(); };
+const dmy = s => { const d = parse(s); return `${p2(d.getDate())}/${p2(d.getMonth() + 1)}/${String(d.getFullYear()).slice(2)}`; };
+const short = s => { const d = parse(s); return `${WDN[wdi(s)]}, ${d.getDate()} ${MON[d.getMonth()].slice(0, 3)}`; };
+const dm = s => { const d = parse(s); return `${d.getDate()} ${MON[d.getMonth()].slice(0, 3)}`; };
+const long = s => { const d = parse(s); return `${WDL[wdi(s)]}, ${d.getDate()} ${MON[d.getMonth()]} ${d.getFullYear()}`; };
+const hm = (tz) => new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digit', hour12: false, ...(tz ? { timeZone: tz } : {}) }).format(new Date());
+
+// ---------- store ----------
+const KEY = 'sift.v1';
+const blank = () => ({ v: 1, tasks: [], habits: [], habitLog: {}, dayHabit: {}, goals: [], checkins: {}, days: {}, weeks: {}, meta: {} });
+let S;
+try { S = Object.assign(blank(), JSON.parse(localStorage.getItem(KEY) || '{}')); } catch { S = blank(); }
+const save = () => localStorage.setItem(KEY, JSON.stringify(S));
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+const task = id => S.tasks.find(t => t.id === id);
+const tasksOn = d => S.tasks.filter(t => t.date === d).sort((a, b) => a.order - b.order);
+const nextOrder = d => Math.max(0, ...S.tasks.filter(t => t.date === d).map(t => t.order + 1));
+const stuck = t => !t.done && t.push_count >= 3;
+const moveTask = (t, d, push) => { if (push) t.push_count = (t.push_count || 0) + 1; t.date = d; t.order = nextOrder(d); };
+const day = d => (S.days[d] ||= {});
+const wk = w => (S.weeks[w] ||= { highlights: [] });
+const goalsFor = (period, start) => S.goals.filter(g => g.period === period && g.start === start);
+const goalCount = g => S.tasks.filter(t => t.goal_id === g.id && t.done).length + (g.manual || 0);
+const goalText = g => { const n = goalCount(g); return g.target ? `${n} of ${g.target}${g.unit ? ' ' + g.unit : ''}` : `${n} done`; };
+const dueOn = (h, d) => (h.days || [0,1,2,3,4,5,6]).includes(wdi(d));
+
+// check-in bands: placeholders until Sid sets real ones (app/config/checkin-goals.json)
+let BANDS = { wake: { better: 'lower', great: '07:00', ok: '08:00' }, sleep: { better: 'higher', great: 76, ok: 65 }, steps: { better: 'higher', great: 8000, ok: 5000 } };
+fetch('config/checkin-goals.json').then(r => r.ok ? r.json() : null).then(j => { if (j) { BANDS = j; render(); } }).catch(() => {});
+const mins = v => { const m = /^(\d{1,2})[:.]?(\d{2})$/.exec(String(v).trim()); return m ? +m[1] * 60 + +m[2] : null; };
+function band(metric, v) {
+  if (v === '' || v == null) return null;
+  const b = BANDS[metric]; if (!b) return null;
+  const n = metric === 'wake' ? mins(v) : Number(String(v).replace(/,/g, ''));
+  if (n == null || Number.isNaN(n)) return null;
+  const g = metric === 'wake' ? mins(b.great) : b.great, o = metric === 'wake' ? mins(b.ok) : b.ok;
+  if (b.better === 'lower') return n <= g ? 'great' : n <= o ? 'ok' : 'bad';
+  return n >= g ? 'great' : n >= o ? 'ok' : 'bad';
+}
+const WORD = { great: 'On track', ok: 'Close', bad: 'Behind' };
+
+// ---------- route ----------
+let R = { view: 'day', date: today() };
+function readHash() {
+  const [, v, d] = location.hash.split('/');
+  const view = ['day', 'week', 'month'].includes(v) ? v : 'day';
+  let date = /^\d{4}-\d{2}(-\d{2})?$/.test(d || '') ? (d.length === 7 ? d + '-01' : d) : today();
+  if (view === 'week') date = weekStart(date);
+  if (view === 'month') date = monthStart(date);
+  R = { view, date };
+}
+const link = (view, date) => `#/${view}/${view === 'month' ? date.slice(0, 7) : view === 'week' ? weekStart(date) : date}`;
+const go = (view, date) => { location.hash = link(view, date); };
+let calMonth = monthStart(today());
+
+// ---------- small builders (same markup as the design files) ----------
+const cbx = (done, label, attrs = '') => `<label class="cbx"><input type="checkbox"${done ? ' checked' : ''} aria-label="${E(label)}" ${attrs}><span class="cbx-box">${I.tick}</span></label>`;
+const card = (title, body, id) => `<details class="card"${fold(id, true) ? ' open' : ''} data-fold="${id}"><summary class="card-head"><span>${E(title)}</span>${I.chev}</summary><div class="card-body">${body}</div></details>`;
+const csec = (title, body, meta, id, open = true) => `<details class="collapse"${fold(id, open) ? ' open' : ''} data-fold="${id}"><summary><h2>${title}</h2><span class="collapse-meta">${E(meta)}${I.chev}</span></summary><div class="collapse-body">${body}</div></details>`;
+const fold = (id, dflt) => (S.meta.fold && id in S.meta.fold) ? S.meta.fold[id] : dflt;
+const goalRow = (n, c) => `<div class="goal"><span class="goal-name" title="${E(n)}">${E(n)}</span><span class="goal-count">${E(c)}</span></div>`;
+const rows = list => list.join('<div class="divider" role="separator"></div>');
+const seg = (name, opts, val, label = '', cls = '') => `<div class="seg${cls ? ' ' + cls : ''}" role="radiogroup"${label ? ` aria-label="${E(label)}"` : ''}>` + opts.map(([t, v, c]) => `<label><input type="radio" name="${name}" value="${v}"${c ? ` class="${c}"` : ''}${v === val ? ' checked' : ''}>${E(t)}</label>`).join('') + '</div>';
+
+function taskRow(t, { handle = true, someday = false } = {}) {
+  const tag = stuck(t) ? `<span class="task-tag">Moved ${t.push_count} times</span>` : '';
+  return `<div class="task${t.done ? ' is-done' : ''}" data-task="${t.id}"${handle ? ' draggable="true"' : ''}>`
+    + (handle ? `<span class="task-handle" role="img" aria-label="Drag to move, or press Alt and the up or down arrow" title="Drag to move, or Alt + ↑/↓">${I.handle}</span>` : '')
+    + cbx(t.done, t.title, `data-act="done" id="cb-${t.id}"`)
+    + `<span class="task-title" title="${E(t.title)}">${E(t.title)}</span>${tag}<span class="task-actions">`
+    + `<button class="btn btn-icon" type="button" data-act="tomorrow" aria-label="${someday ? 'Plan' : 'Move'} ${E(t.title)} ${someday ? 'for' : 'to'} tomorrow" title="${someday ? 'Plan for tomorrow' : 'Move to tomorrow'}">${I.tomorrow}</button>`
+    + `<button class="btn btn-icon btn-danger" type="button" data-act="delete" aria-label="Delete ${E(t.title)}" title="Delete">${I.trash}</button></span></div>`;
+}
+function taskList(list, { someday = false, add = true, date = '' } = {}) {
+  const empty = someday ? '<p class="empty empty-none">Tasks with no date land here.</p>' : '<p class="empty empty-none">Nothing planned for today.</p><p class="empty empty-done">All done for today.</p>';
+  const a = add ? `<label class="add"><span class="add-icon">${I.plus}</span><input type="text" placeholder="Add a task" aria-label="Add a task" data-act="add-task" data-date="${date}" id="add-${date}"></label>` : '';
+  return `<div class="list${someday ? ' list-nohandle' : ''}" aria-label="${someday ? 'Someday' : 'Tasks'}" data-list="${someday ? '' : date}">` + list.map(t => taskRow(t, { handle: !someday, someday })).join('') + empty + a + '</div>';
+}
+function calGrid(month, { picked = '', act = 'cal-day' } = {}) {
+  const first = wdi(month), n = daysIn(month), t = today();
+  let h = 'MTWTFSS'.split('').map(x => `<span class="cal-wd">${x}</span>`).join('') + '<span></span>'.repeat(first);
+  for (let i = 1; i <= n; i++) {
+    const d = month.slice(0, 8) + p2(i), isT = d === t;
+    h += `<a href="${link('day', d)}" class="cal-day${isT ? ' is-today' : ''}${d === picked ? ' is-picked' : ''}"${isT ? ' aria-current="date"' : ''} aria-label="${long(d)}" data-act="${act}" data-date="${d}"><span>${i}</span></a>`;
+  }
+  return `<div class="cal-grid">${h}</div>`;
+}
+function field(metric, label, icon, value, ph) {
+  const st = band(metric, value), id = 'ci-' + metric;
+  return `<div class="field" data-metric="${metric}"${st ? ` data-state="${st}"` : ''}><label class="field-label" for="${id}">${I[icon]}<span>${label}</span></label>`
+    + `<label class="inbox" for="${id}"><input id="${id}" type="text" value="${E(value ?? '')}" placeholder="${E(ph)}" aria-describedby="${id}-w" inputmode="${metric === 'wake' ? 'text' : 'numeric'}" data-act="checkin" data-metric="${metric}"></label>`
+    + `<span class="chip-word" id="${id}-w">${st ? WORD[st] : ''}</span></div>`;
+}
+const FACES = [['Low', 'M8.5 16.5c2-1.5 5-1.5 7 0'], ['Okay', 'M9 15.5h6'], ['Good', 'M8.5 14.5c2 2 5 2 7 0']];
+const faceSvg = m => `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="9" cy="10" r="0.8" fill="currentColor"/><circle cx="15" cy="10" r="0.8" fill="currentColor"/><path d="${m}"/></svg>`;
+
+// ---------- header ----------
+function header() {
+  const v = R.view, d = R.date;
+  const label = v === 'day' ? dmy(d) : v === 'week' ? `${dm(d)} – ${dm(add(d, 6))}` : `${MON[parse(d).getMonth()]} ${parse(d).getFullYear()}`;
+  const unit = v;
+  const nav = [['Today', 'day'], ['Week', 'week'], ['Month', 'month']].map(([t, k]) => `<a href="${link(k, k === v ? d : (v === 'day' ? d : today()))}" class="navpill${k === v ? ' is-on' : ''}"${k === v ? ' aria-current="page"' : ''}>${t}</a>`).join('');
+  const sw = SWITCH.replace('class="theme-dark"', `class="theme-dark" data-act="theme"${S.meta.theme === 'dark' ? ' checked' : ''}`);
+  return `<header class="day-head"><div class="day-head-left"><span class="wordmark">Sift</span><nav class="navpills" aria-label="Views">${nav}</nav></div>`
+    + `<div class="day-head-right">${sw}<button class="btn btn-icon btn-outline" type="button" data-act="prev" aria-label="Previous ${unit}">${I.left}</button>`
+    + `<button class="btn btn-ghost picker-trigger" type="button" data-act="pick-head" aria-haspopup="dialog" aria-label="Pick a ${unit}, now ${E(label)}">${E(label)} ${I.chev}</button>`
+    + `<button class="btn btn-icon btn-outline" type="button" data-act="next" aria-label="Next ${unit}">${I.right}</button>`
+    + `<button class="btn btn-primary" type="button" data-act="open-add" aria-keyshortcuts="N">${I.plus}Add anything<kbd class="kbd" aria-hidden="true">N</kbd></button></div></header>`;
+}
+
+// ---------- day view ----------
+function dayView() {
+  const d = R.date, ci = S.checkins[d] || {}, dd = S.days[d] || {};
+  const left = '<aside class="col col-side">' + card('Check-in',
+    '<div class="fields">' + field('wake', 'Wake', 'sun', ci.wake, '') + field('sleep', 'Sleep', 'moon', ci.sleep, '0–100') + field('steps', 'Steps', 'steps', ci.steps, '') + '</div>'
+    + '<div class="divider" role="separator"></div><div class="faces" role="radiogroup" aria-label="Mood">'
+    + FACES.map(([l, m]) => `<label class="face"><input type="radio" name="mood" value="${l}" aria-label="${l}" data-act="mood"${ci.mood === l ? ' checked' : ''}>${faceSvg(m)}</label>`).join('') + '</div>', 'checkin') + '</aside>';
+  const list = tasksOn(d), done = list.filter(t => t.done).length;
+  const st = list.find(stuck);
+  const stuckHtml = st ? `<div class="stuck"><span>“${E(st.title)}” has moved ${st.push_count} times. Pick a day or delete it?</span><span class="stuck-actions"><button class="btn btn-primary" type="button" data-act="stuck-pick" data-id="${st.id}">Pick a day</button><button class="btn btn-secondary" type="button" data-act="stuck-delete" data-id="${st.id}">Delete</button></span></div>` : '';
+  const habits = S.habits.filter(h => h.type !== 'avoid' && dueOn(h, d));
+  const hOn = habits.filter(h => S.dayHabit[h.id + '|' + d]).length;
+  const pills = habits.length ? '<div class="pills">' + habits.map(h => { const on = !!S.dayHabit[h.id + '|' + d]; return `<label class="pill${on ? ' is-on' : ''}"><span class="cbx"><input type="checkbox" data-act="pill" data-id="${h.id}" id="pill-${h.id}"${on ? ' checked' : ''}><span class="cbx-box">${I.tick}</span></span><span>${E(h.name)}</span></label>`; }).join('') + '</div>' : '<p class="card-sub is-empty">No habits for today. Add one with Add anything.</p>';
+  const gw = goalsFor('week', weekStart(d)), gm = goalsFor('month', monthStart(d));
+  const col = (h, gs, none) => `<div class="pair-col"><h3>${h}</h3>` + (gs.length ? rows(gs.map(g => goalRow(g.name, goalText(g)))) : `<p class="card-sub is-empty">${none}</p>`) + '</div>';
+  const isToday = d === today();
+  const main = `<main class="col col-main"><h1 class="headline">${long(d)}${isToday ? ` <time data-clock>${hm()}</time>` : ''}</h1>`
+    + csec('Today', taskList(list, { date: d }) + stuckHtml, list.length ? `${done} of ${list.length} done` : '', 'today')
+    + csec('Habits', pills, habits.length ? `${hOn} of ${habits.length} done` : '', 'habits')
+    + csec('Goals', `<div class="pair">${col('This week', gw, 'No goals this week.')}${col('This month', gm, 'No goals this month.')}</div>`, `${gw.length} this week, ${gm.length} this month`, 'goals')
+    + `<input class="inbox dayline" type="text" placeholder="How was your day?" aria-label="How was your day?" value="${E(dd.line || '')}" data-act="dayline" id="dayline"></main>`;
+  const cm = calMonth;
+  const right = '<aside class="col col-side">'
+    + card('Calendar', `<div class="zones"><span>Ontario <b data-tz="America/Toronto">${hm('America/Toronto')}</b></span><span>Berlin <b data-tz="Europe/Berlin">${hm('Europe/Berlin')}</b></span></div><div class="divider" role="separator"></div><div class="cal"><div class="cal-head"><span class="cal-month">${MON[parse(cm).getMonth()]} ${parse(cm).getFullYear()}</span><span class="cal-nav"><button class="btn btn-icon btn-sm" type="button" data-act="cal-prev" aria-label="Previous month">${I.left}</button><button class="btn btn-icon btn-sm" type="button" data-act="cal-next" aria-label="Next month">${I.right}</button></span></div>${calGrid(cm)}</div>`, 'calendar')
+    + card('Someday', taskList(S.tasks.filter(t => !t.date).sort((a, b) => a.order - b.order), { someday: true, add: false }), 'someday')
+    + `<details class="card card-sticky" open data-fold="sticky"><summary class="card-head"><span>Sticky note</span>${I.chev}</summary><div class="card-body"><textarea aria-label="Sticky note" placeholder="Anything to keep for today" data-act="sticky" id="sticky">${E(dd.sticky || '')}</textarea></div></details></aside>`;
+  return `<div class="day-cols">${left}${main}${right}</div>`;
+}
+
+// ---------- week view ----------
+function weekStats(ws) {
+  const vals = k => [0,1,2,3,4,5,6].map(i => (S.checkins[add(ws, i)] || {})[k]).map(v => Number(String(v ?? '').replace(/,/g, ''))).filter(v => v > 0);
+  const avg = a => a.length ? Math.round(a.reduce((x, y) => x + y, 0) / a.length) : null;
+  return { sleep: avg(vals('sleep')), steps: avg(vals('steps')), weight: S.weeks[ws]?.weight ?? null };
+}
+function delta(now, before, unit, fmt = n => n.toLocaleString('en-GB')) {
+  if (now == null || before == null || now === '' || before === '') return `<span class="trk-tile-delta">–</span>`;
+  const d = Math.round((Number(now) - Number(before)) * 10) / 10;
+  if (!d) return `<span class="trk-tile-delta" aria-label="Same as last week">Same</span>`;
+  const more = d > 0, a = fmt(Math.abs(d));
+  return `<span class="trk-tile-delta" aria-label="${a}${unit ? ' ' + unit : ''} ${more ? (unit ? 'more' : 'more') : (unit ? 'less' : 'fewer')} than last week">${more ? '↑' : '↓'} ${a}</span>`;
+}
+function weekView() {
+  const ws = R.date, s = weekStats(ws), p = weekStats(add(ws, -7)), w = S.weeks[ws] || { highlights: [] }, t = today();
+  const num = v => v == null ? '–' : v.toLocaleString('en-GB');
+  const tracker = card('Tracker', '<div class="trk-tiles">'
+    + `<div class="trk-tile"><span class="trk-tile-label">${I.moon}Avg sleep</span><span class="trk-tile-value">${num(s.sleep)}</span>${delta(s.sleep, p.sleep, '')}</div>`
+    + `<div class="trk-tile"><span class="trk-tile-label">${I.steps}Avg steps</span><span class="trk-tile-value">${num(s.steps)}</span>${delta(s.steps, p.steps, '')}</div>`
+    + `<div class="trk-tile trk-tile-wide"><label class="trk-tile-label" for="wk-weight">${I.scale}Weight</label><label class="inbox trk-tile-edit" for="wk-weight"><input id="wk-weight" type="text" inputmode="decimal" value="${E(w.weight ?? '')}" aria-describedby="wk-weight-u" data-act="weight"><span class="field-unit" id="wk-weight-u">kg</span></label>${delta(s.weight, p.weight, 'kg')}</div>`
+    + '</div><p class="card-sub">Sleep and steps are averages of your check-ins. Arrows compare with last week.</p>', 'tracker');
+  // habit grid
+  let A = 0, B = 0;
+  const hb = S.habits.map(h => {
+    let a = 0, b = 0;
+    const cells = [0,1,2,3,4,5,6].map(i => {
+      const d = add(ws, i);
+      if (!dueOn(h, d)) return '<td class="is-off"></td>';
+      b++; const on = !!S.habitLog[h.id + '|' + d]; if (on) a++;
+      const st = d > t ? 'later' : d === t ? 'today' : '';
+      return `<td><label class="hcheck${st === 'today' ? ' is-today' : ''}"><input type="checkbox" aria-label="${E(h.name)}, ${WDN[i]}${st === 'today' ? ' (today)' : ''}" data-act="hlog" data-id="${h.id}" data-date="${d}" id="hl-${h.id}-${i}"${on ? ' checked' : ''}${st === 'later' ? ' disabled' : ''}><span class="hcheck-box">${I.tick.replace('width="14" height="14"', 'width="18" height="18"').replace('<path ', '<path pathLength="1" ')}</span></label></td>`;
+    }).join('');
+    A += a; B += b;
+    return `<tr><th scope="row" class="hg-name" title="${E(h.name)}">${E(h.name)}${h.type === 'avoid' ? '<span class="hg-tag">Avoid</span>' : ''}</th>${cells}<td class="hg-total">${a} of ${b}</td></tr>`;
+  }).join('');
+  const ti = (t >= ws && t <= add(ws, 6)) ? wdi(t) : -1;
+  const grid = S.habits.length ? `<table class="hgrid"><colgroup><col>${'<col class="hg-day">'.repeat(7)}<col class="hg-total"></colgroup><thead><tr><th scope="col" class="hg-name">Habit</th>` + [0,1,2,3,4,5,6].map(i => `<th scope="col"${i === ti ? ' class="is-today"' : ''}><abbr title="${WDN[i]} ${dm(add(ws, i))}">${'MTWTFSS'[i]}</abbr></th>`).join('') + `<th scope="col" class="hg-total">Total</th></tr></thead><tbody>${hb}</tbody><tfoot><tr><th scope="row" class="hg-name">This week</th><td colspan="7"></td><td class="hg-total">${A} of ${B}</td></tr></tfoot></table>` : '<p class="card-sub is-empty">No habits yet. Add one with Add anything.</p>';
+  const gw = goalsFor('week', ws);
+  const all = [0,1,2,3,4,5,6].map(i => add(ws, i)), wt = S.tasks.filter(x => x.date && x.date >= ws && x.date <= all[6]);
+  const days = all.map((d, i) => { const l = tasksOn(d); return `<section class="wday" aria-label="${WDL[i]} ${dm(d)}"><div class="wday-head${d === t ? ' is-today' : ''}"><span>${WDL[i]} ${dm(d)}${d === t ? ' · Today' : ''}</span><span>${l.length} task${l.length !== 1 ? 's' : ''}</span></div><div class="list">${l.length ? l.map(x => taskRow(x, { handle: false })).join('') : '<p class="empty">Nothing planned.</p>'}</div></section>`; }).join('');
+  const hl = w.highlights || [];
+  const items = `<div class="list list-items" aria-label="Highlights">` + hl.map((x, i) => `<div class="item"><span class="item-text" title="${E(x)}">${E(x)}</span><span class="item-actions"><button class="btn btn-icon btn-danger" type="button" data-act="hl-del" data-i="${i}" aria-label="Delete ${E(x)}" title="Delete">${I.trash}</button></span></div>`).join('') + `<p class="empty empty-none">No highlights yet.</p><label class="add"><span class="add-icon">${I.plus}</span><input type="text" placeholder="Add a highlight" aria-label="Add a highlight" data-act="hl-add" id="hl-add"></label></div>`;
+  const desc = w.description || '';
+  const main = `<main class="col col-main"><h1 class="headline">Week of ${dm(ws).replace(/ (\w+)$/, (m, x) => ' ' + MON.find(n => n.startsWith(x)))}</h1>`
+    + csec('Habits', grid, S.habits.length ? `${A} of ${B} this week` : '', 'w-habits')
+    + csec('Goals', gw.length ? rows(gw.map(g => goalRow(g.name, goalText(g)))) : '<p class="card-sub is-empty">No goals this week.</p>', `${gw.length} this week`, 'w-goals')
+    + csec('Tasks by day', `<div class="week-days">${days}</div>`, `${wt.length} tasks, ${wt.filter(x => x.done).length} done, ${wt.filter(stuck).length} stuck`, 'w-tasks', false)
+    + csec('Highlights', items, String(hl.length), 'w-hl')
+    + csec('Describe your week', `<textarea id="wk-desc" class="notefield" maxlength="280" placeholder="A few lines on how the week went" aria-label="Describe your week" aria-describedby="wk-desc-n" data-act="wdesc">${E(desc)}</textarea><p class="notefield-foot" id="wk-desc-n">${desc.length} of 280</p>`, '', 'w-desc')
+    + '</main>';
+  return `<div class="day-cols two"><aside class="col col-side">${tracker}</aside>${main}</div>`;
+}
+
+// ---------- month view ----------
+function monthView() {
+  const m = R.date, n = daysIn(m), first = wdi(m), t = today();
+  const prevN = daysIn(addMonths(m, -1));
+  let cells = WDN.map(d => `<span class="mgrid-wd">${d}</span>`).join('');
+  for (let k = 0; k < first; k++) { const d = add(m, k - first); cells += `<a href="${link('day', d)}" class="mday is-out" aria-label="${long(d)}"><span class="mday-num">${prevN - first + 1 + k}</span><span class="mday-meta"></span></a>`; }
+  for (let i = 1; i <= n; i++) {
+    const d = m.slice(0, 8) + p2(i), c = tasksOn(d).length, due = S.tasks.filter(x => x.due === d && !x.done);
+    let meta = c ? `<span>${c} task${c !== 1 ? 's' : ''}</span>` : '';
+    if (due.length) meta += `<span class="due" title="${E(due.map(x => x.title).join(', '))}">Due</span>`;
+    cells += `<a href="${link('day', d)}" class="mday${d === t ? ' is-today' : ''}"${d === t ? ' aria-current="date"' : ''} aria-label="${long(d)}${c ? `, ${c} task${c !== 1 ? 's' : ''}` : ''}${due.length ? ', something due' : ''}"><span class="mday-num">${i}</span><span class="mday-meta">${meta}</span></a>`;
+  }
+  const tail = (7 - (first + n) % 7) % 7;
+  for (let k = 1; k <= tail; k++) { const d = add(m, n - 1 + k); cells += `<a href="${link('day', d)}" class="mday is-out" aria-label="${long(d)}"><span class="mday-num">${k}</span><span class="mday-meta"></span></a>`; }
+  const gm = goalsFor('month', m);
+  const due = S.tasks.filter(x => x.due && x.due.startsWith(m.slice(0, 7)) && !x.done).sort((a, b) => a.due < b.due ? -1 : 1);
+  const we = add(weekStart(t), 6), soon = due.filter(x => x.due <= we), later = due.filter(x => x.due > we);
+  const grp = (h, l) => `<div class="pair-col"><h3>${h}</h3>${rows(l.map(x => goalRow(x.title, short(x.due))))}</div>`;
+  const dueBody = due.length ? [soon.length ? grp('This week', soon) : '', later.length ? grp('Later this month', later) : ''].filter(Boolean).join('<div class="divider" role="separator"></div>') : '<p class="card-sub is-empty">Nothing due this month.</p>';
+  const main = `<main class="col col-main month-main"><h1 class="headline">${MON[parse(m).getMonth()]} ${parse(m).getFullYear()}</h1><div class="mgrid">${cells}</div>`
+    + csec('Goals', gm.length ? rows(gm.map(g => goalRow(g.name, goalText(g)))) : '<p class="card-sub is-empty">No goals this month.</p>', `${gm.length} this month`, 'm-goals') + '</main>';
+  return `<div class="day-cols two-r">${main}<aside class="col col-side">${card('Due this month', dueBody, 'due')}</aside></div>`;
+}
+
+// ---------- render ----------
+const root = document.getElementById('app');
+function render() {
+  const a = document.activeElement, fid = a && a.id, sel = a && 'selectionStart' in a ? [a.selectionStart, a.selectionEnd] : null;
+  document.documentElement.dataset.theme = S.meta.theme === 'dark' ? 'dark' : 'light';
+  const body = R.view === 'week' ? weekView() : R.view === 'month' ? monthView() : dayView();
+  root.innerHTML = `<div class="theme-scope day">${header()}${body}</div>`;
+  document.title = `Sift, ${R.view === 'day' ? long(R.date) : R.view === 'week' ? 'week of ' + dm(R.date) : MON[parse(R.date).getMonth()] + ' ' + parse(R.date).getFullYear()}`;
+  if (fid) { const el = document.getElementById(fid); if (el) { el.focus({ preventScroll: true }); if (sel && 'setSelectionRange' in el) try { el.setSelectionRange(...sel); } catch {} } }
+}
+setInterval(() => { $$('[data-clock]').forEach(e => e.textContent = hm()); $$('[data-tz]').forEach(e => e.textContent = hm(e.dataset.tz)); }, 20000);
+
+// ---------- popover date picker ----------
+let pop = null;
+function closePop(focusBack = true) { if (!pop) return; const f = pop.from; pop.el.remove(); pop = null; document.removeEventListener('mousedown', outside, true); if (focusBack && f && f.isConnected) f.focus(); }
+function outside(e) { if (pop && !pop.el.contains(e.target) && e.target !== pop.from && !pop.from.contains(e.target)) closePop(false); }
+function openPicker(from, value, onPick, where = document.body) {
+  closePop(false);
+  const el = document.createElement('div');
+  el.className = 'picker pop'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'Pick a date');
+  pop = { el, from, month: monthStart(value || today()), value, onPick };
+  where.appendChild(el); drawPicker();
+  const r = from.getBoundingClientRect(), w = el.offsetWidth;
+  el.style.top = Math.min(r.bottom + 8, innerHeight - el.offsetHeight - 8) + 'px';
+  el.style.left = Math.max(8, Math.min(r.right - w, innerWidth - w - 8)) + 'px';
+  document.addEventListener('mousedown', outside, true);
+  (el.querySelector('.cal-day.is-picked') || el.querySelector('.cal-day.is-today') || el.querySelector('.cal-day')).focus();
+}
+function drawPicker() {
+  const m = pop.month, y = parse(m).getFullYear(), mi = parse(m).getMonth();
+  const years = []; for (let k = y - 2; k <= y + 3; k++) years.push(k);
+  pop.el.innerHTML = `<div class="picker-head"><button class="btn btn-icon btn-sm" type="button" data-p="prev" aria-label="Previous month">${I.left}</button>`
+    + `<select class="select" aria-label="Month" data-p="month">${MON.map((n, i) => `<option value="${i}"${i === mi ? ' selected' : ''}>${n.slice(0, 3)}</option>`).join('')}</select>`
+    + `<select class="select select-year" aria-label="Year" data-p="year">${years.map(k => `<option${k === y ? ' selected' : ''}>${k}</option>`).join('')}</select>`
+    + `<button class="btn btn-icon btn-sm" type="button" data-p="next" aria-label="Next month">${I.right}</button></div>`
+    + calGrid(m, { picked: pop.value, act: 'pick' }).replace(/href="[^"]*"/g, 'href="#"')
+    + `<div class="picker-foot"><button class="btn btn-secondary" type="button" data-p="today">Today</button></div>`;
+}
+document.addEventListener('click', e => {
+  if (!pop || !pop.el.contains(e.target)) return;
+  const b = e.target.closest('[data-p],[data-act="pick"]'); if (!b) return;
+  e.preventDefault();
+  if (b.dataset.act === 'pick') { const cb = pop.onPick, d = b.dataset.date; closePop(); cb(d); return; }
+  const p = b.dataset.p;
+  if (p === 'prev' || p === 'next') { pop.month = addMonths(pop.month, p === 'prev' ? -1 : 1); drawPicker(); pop.el.querySelector(`[data-p="${p}"]`).focus(); }
+  if (p === 'today') { const cb = pop.onPick; closePop(); cb(today()); }
+}, true);
+document.addEventListener('change', e => {
+  if (!pop || !pop.el.contains(e.target)) return;
+  const y = +pop.el.querySelector('[data-p="year"]').value, mi = +pop.el.querySelector('[data-p="month"]').value;
+  pop.month = `${y}-${p2(mi + 1)}-01`; const k = e.target.dataset.p; drawPicker(); pop.el.querySelector(`[data-p="${k}"]`).focus();
+}, true);
+
+// ---------- actions ----------
+function onClick(e) {
+  const b = e.target.closest('[data-act]'); if (!b || b.tagName === 'INPUT' || b.tagName === 'TEXTAREA') return;
+  const a = b.dataset.act, row = b.closest('[data-task]'), t = row && task(row.dataset.task);
+  if (a === 'tomorrow' && t) { if (t.date) moveTask(t, add(t.date < today() ? today() : t.date, 1), true); else moveTask(t, add(today(), 1), false); save(); render(); }
+  else if (a === 'delete' && t) { S.tasks = S.tasks.filter(x => x !== t); save(); render(); }
+  else if (a === 'stuck-delete') { S.tasks = S.tasks.filter(x => x.id !== b.dataset.id); save(); render(); }
+  else if (a === 'stuck-pick') { const s = task(b.dataset.id); openPicker(b, s.date, d => { moveTask(s, d, d > s.date); save(); render(); }); }
+  else if (a === 'prev' || a === 'next') { const k = a === 'prev' ? -1 : 1; go(R.view, R.view === 'day' ? add(R.date, k) : R.view === 'week' ? add(R.date, 7 * k) : addMonths(R.date, k)); }
+  else if (a === 'pick-head') openPicker(b, R.view === 'month' ? R.date : R.date, d => go(R.view, d));
+  else if (a === 'cal-prev' || a === 'cal-next') { calMonth = addMonths(calMonth, a === 'cal-prev' ? -1 : 1); render(); $(`[data-act="${a}"]`).focus(); }
+  else if (a === 'open-add') openAdd();
+  else if (a === 'hl-del') { const w = wk(R.date); w.highlights.splice(+b.dataset.i, 1); save(); render(); }
+}
+function onChange(e) {
+  const el = e.target, a = el.dataset.act; if (!a) return;
+  const d = R.date;
+  if (a === 'done') { const t = task(el.closest('[data-task]').dataset.task); t.done = el.checked; save(); render(); }
+  else if (a === 'pill') { const k = el.dataset.id + '|' + d; if (el.checked) S.dayHabit[k] = true; else delete S.dayHabit[k]; save(); render(); }
+  else if (a === 'hlog') { const k = el.dataset.id + '|' + el.dataset.date; if (el.checked) S.habitLog[k] = true; else delete S.habitLog[k]; save(); render(); }
+  else if (a === 'checkin') { (S.checkins[d] ||= {})[el.dataset.metric] = el.value.trim(); save(); render(); }
+  else if (a === 'mood') { (S.checkins[d] ||= {}).mood = el.value; save(); }
+  else if (a === 'dayline') { day(d).line = el.value; save(); }
+  else if (a === 'sticky') { day(d).sticky = el.value; save(); }
+  else if (a === 'weight') { const v = el.value.trim().replace(',', '.'); wk(d).weight = v === '' ? null : v; save(); render(); }
+  else if (a === 'wdesc') { wk(d).description = el.value; save(); }
+  else if (a === 'theme') { S.meta.theme = el.checked ? 'dark' : 'light'; save(); document.documentElement.dataset.theme = S.meta.theme; }
+}
+function onInput(e) {
+  const el = e.target;
+  if (el.dataset.act === 'wdesc') { $('#wk-desc-n').textContent = `${el.value.length} of 280`; wk(R.date).description = el.value; save(); }
+  if (el.dataset.act === 'sticky') { day(R.date).sticky = el.value; save(); }
+}
+function onKey(e) {
+  const el = e.target;
+  if (e.key === 'Enter' && (el.dataset.act === 'add-task' || el.dataset.act === 'hl-add')) {
+    const v = el.value.trim(); if (!v) return; e.preventDefault();
+    if (el.dataset.act === 'add-task') { const d = el.dataset.date; S.tasks.push({ id: uid(), title: v, date: d, done: false, order: nextOrder(d), push_count: 0, goal_id: null, due: null, created: today() }); }
+    else wk(R.date).highlights.push(v);
+    save(); render(); return;
+  }
+  if (e.key === 'Enter' && (el.dataset.act === 'checkin' || el.dataset.act === 'weight' || el.dataset.act === 'dayline')) { el.blur(); el.focus(); return; }
+  // Alt + up/down moves the focused task
+  if (e.altKey && (e.key === 'ArrowUp' || e.key === 'ArrowDown')) {
+    const row = el.closest('[data-task]'); if (!row || !row.hasAttribute('draggable')) return;
+    e.preventDefault();
+    const t = task(row.dataset.task), l = tasksOn(t.date), i = l.indexOf(t), j = i + (e.key === 'ArrowUp' ? -1 : 1);
+    if (j < 0 || j >= l.length) return;
+    [l[i], l[j]] = [l[j], l[i]]; l.forEach((x, k) => x.order = k); save(); render();
+    const cb = document.getElementById('cb-' + t.id); if (cb) cb.focus();
+    return;
+  }
+  // N opens the Add box when no field has focus
+  if ((e.key === 'n' || e.key === 'N') && !e.ctrlKey && !e.metaKey && !e.altKey && !el.closest('input,textarea,select,[contenteditable],dialog')) { e.preventDefault(); openAdd(); }
+  if (e.key === 'Escape' && pop) { e.preventDefault(); closePop(); }
+}
+// remember which cards and sections are open
+document.addEventListener('toggle', e => { const d = e.target; if (d.dataset && d.dataset.fold) { (S.meta.fold ||= {})[d.dataset.fold] = d.open; save(); } }, true);
+// drag to reorder within a day
+let drag = null;
+document.addEventListener('dragstart', e => { const r = e.target.closest && e.target.closest('.task[draggable]'); if (!r) return; drag = r.dataset.task; r.classList.add('is-dragging'); e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', drag); });
+document.addEventListener('dragover', e => { const r = e.target.closest && e.target.closest('.task[draggable]'); if (!drag || !r || r.dataset.task === drag) return; e.preventDefault(); $$('.is-drop-above,.is-drop-below').forEach(x => x.classList.remove('is-drop-above', 'is-drop-below')); const b = r.getBoundingClientRect(); r.classList.add(e.clientY < b.top + b.height / 2 ? 'is-drop-above' : 'is-drop-below'); });
+document.addEventListener('drop', e => {
+  const r = e.target.closest && e.target.closest('.task[draggable]'); if (!drag || !r) return; e.preventDefault();
+  const t = task(drag), o = task(r.dataset.task); if (!t || !o || t.date !== o.date) return;
+  const l = tasksOn(t.date).filter(x => x !== t), i = l.indexOf(o) + (r.classList.contains('is-drop-below') ? 1 : 0);
+  l.splice(i, 0, t); l.forEach((x, k) => x.order = k); save(); render();
+});
+document.addEventListener('dragend', () => { drag = null; $$('.is-dragging,.is-drop-above,.is-drop-below').forEach(x => x.classList.remove('is-dragging', 'is-drop-above', 'is-drop-below')); });
+
+// ---------- dialogs ----------
+function dialog(html, onClose) {
+  const d = document.createElement('dialog'); d.className = 'dlg'; d.innerHTML = html;
+  document.body.appendChild(d); d.showModal();
+  d.addEventListener('close', () => { closePop(false); onClose && onClose(d.returnValue); d.remove(); });
+  return d;
+}
+
+// Morning sweep: first open of the day, when tasks from earlier days aren't done.
+function maybeSweep() {
+  const t = today(); if (S.meta.sweptOn === t) return;
+  const left = S.tasks.filter(x => x.date && x.date < t && !x.done).sort((a, b) => a.date < b.date ? -1 : a.order - b.order);
+  if (!left.length) { S.meta.sweptOn = t; save(); return; }
+  const pick = {}; left.forEach(x => pick[x.id] = { how: 'today', date: null });
+  const allYesterday = left.every(x => x.date === add(t, -1));
+  const meta = x => { const p = pick[x.id]; if (p.how === 'pick' && p.date) return [`Moves to ${short(p.date)}`, '']; if (stuck(x)) return [`Stuck, moved ${x.push_count} times`, ' is-stuck']; if (x.push_count) return [`Moved ${x.push_count === 1 ? 'once' : x.push_count + ' times'}`, '']; return [x.date === add(t, -1) ? 'From yesterday' : `From ${short(x.date)}`, '']; };
+  const rowsHtml = () => left.map((x, k) => { const [m, c] = meta(x); return `<div class="sweep-row" data-id="${x.id}"><div class="sweep-text"><span class="sweep-name">${E(x.title)}</span><span class="sweep-meta${c}">${E(m)}</span></div>${seg('sw' + k, [['Today', 'today'], ['Pick a day', 'pick'], ['Delete', 'delete']], pick[x.id].how, `${x.title}: where it goes`, 'seg-danger')}</div>`; }).join('');
+  const sum = () => { let a = 0, b = 0, c = 0; left.forEach(x => { const h = pick[x.id].how; if (h === 'today' || (h === 'pick' && !pick[x.id].date)) a++; else if (h === 'pick') b++; else c++; }); return [a && `${a} to today`, b && `${b} to another day`, c && `${c} deleted`].filter(Boolean).join(', '); };
+  const n = left.length;
+  const d = dialog(`<form method="dialog" class="sweep-form" style="display:contents"><div class="dlg-head"><h2 id="sw-t">${n} task${n !== 1 ? 's' : ''} left from ${allYesterday ? 'yesterday' : 'earlier days'}</h2><p>${n === 1 ? 'It moves' : 'They all move'} to today unless you change ${n === 1 ? 'it' : 'one'}.</p></div><div class="sweep-list">${rowsHtml()}</div><div class="dlg-foot"><span class="dlg-hint" aria-live="polite" data-sum>${sum()}</span><button class="btn btn-primary" value="apply">Start my day</button></div></form>`, v => {
+    left.forEach(x => {
+      const p = v === 'apply' ? pick[x.id] : { how: 'today' };
+      if (p.how === 'delete') S.tasks = S.tasks.filter(y => y !== x);
+      else if (p.how === 'pick' && p.date) moveTask(x, p.date, true);
+      else moveTask(x, t, true);
+    });
+    S.meta.sweptOn = t; save(); render();
+  });
+  d.setAttribute('aria-labelledby', 'sw-t');
+  d.addEventListener('change', e => {
+    const r = e.target.closest('.sweep-row'); if (!r) return;
+    const x = task(r.dataset.id), v = e.target.value; pick[x.id].how = v;
+    const redraw = () => { const [m, c] = meta(x); const el = r.querySelector('.sweep-meta'); el.textContent = m; el.className = 'sweep-meta' + c; d.querySelector('[data-sum]').textContent = sum(); };
+    if (v === 'pick') openPicker(e.target.closest('label'), pick[x.id].date || add(t, 1), day => { pick[x.id].date = day; redraw(); }, d);
+    redraw();
+  });
+  d.addEventListener('keydown', e => { if (e.key === 'Escape' && pop) { e.preventDefault(); e.stopPropagation(); closePop(); } });
+}
+
+// Add box: one place for a task, a habit or a goal.
+function openAdd() {
+  if ($('dialog.dlg')) return;
+  closePop(false);
+  const t = today(), ws = weekStart(R.view === 'day' ? R.date : t), ms = monthStart(R.view === 'day' ? R.date : t);
+  const gopts = [...goalsFor('week', ws), ...goalsFor('month', ms)];
+  const days = 'MTWTFSS'.split('').map((x, i) => `<label class="day-tog"><input type="checkbox" name="days" value="${i}" aria-label="${WDL[i]}" checked>${x}</label>`).join('');
+  let when = null;
+  const d = dialog(`<form class="add-form" style="display:contents" novalidate>
+<input class="inbox add-main" type="text" name="title" placeholder="What do you want to add?" aria-label="What do you want to add?" autocomplete="off" required>
+${seg('kind', [['Task', 'task', 't-task'], ['Habit', 'habit', 't-habit'], ['Goal', 'goal', 't-goal']], 'task', 'What it is')}
+<div class="add-rows add-panel p-task"><div class="add-row" role="group" aria-labelledby="ad-w"><span class="add-label" id="ad-w">When</span>${seg('when', [['Today', 'today'], ['Tomorrow', 'tomorrow'], ['Pick a date', 'pick'], ['Someday', 'someday']], 'today')}</div>
+<div class="add-row"><label class="add-label" for="ad-g">Goal</label><select id="ad-g" name="goal" class="inbox"><option value="">No goal</option>${gopts.map(g => `<option value="${g.id}">${E(g.name)}</option>`).join('')}</select></div></div>
+<div class="add-rows add-panel p-habit"><div class="add-row" role="group" aria-labelledby="ad-ty"><span class="add-label" id="ad-ty">Type</span>${seg('type', [['Do', 'do'], ['Avoid', 'avoid']], 'do')}</div>
+<div class="add-row" role="group" aria-labelledby="ad-dy"><span class="add-label" id="ad-dy">Days</span><div class="days">${days}</div></div></div>
+<div class="add-rows add-panel p-goal"><div class="add-row" role="group" aria-labelledby="ad-f"><span class="add-label" id="ad-f">For</span>${seg('for', [['This week', 'week'], ['This month', 'month']], 'week')}</div>
+<div class="add-row"><label class="add-label" for="ad-tg">Target</label><div class="add-pair"><label class="inbox" for="ad-tg"><input id="ad-tg" name="target" type="text" inputmode="numeric" placeholder="Number, like 4" aria-describedby="ad-tgh"></label><label class="inbox" for="ad-un"><input id="ad-un" name="unit" type="text" placeholder="Unit, like books" aria-label="Unit"></label></div></div></div>
+<p class="dlg-err app-note" role="alert" hidden></p>
+<div class="dlg-foot"><span class="dlg-hint"><span class="add-hint h-task" data-when-hint>Someday means no date.</span><span class="add-hint h-habit">Avoid habits are ticked in the week grid.</span><span class="add-hint h-goal" id="ad-tgh">No target? It shows a count instead.</span></span><button class="btn btn-primary add-go go-task" type="submit">Add task</button><button class="btn btn-primary add-go go-habit" type="submit">Add habit</button><button class="btn btn-primary add-go go-goal" type="submit">Add goal</button></div></form>`);
+  d.setAttribute('aria-label', 'Add');
+  const f = d.querySelector('form'), hint = d.querySelector('[data-when-hint]');
+  f.title.focus();
+  d.addEventListener('change', e => {
+    if (e.target.name === 'when') {
+      if (e.target.value === 'pick') openPicker(e.target.closest('label'), when || add(t, 1), day => { when = day; hint.textContent = `Goes on ${short(day)}.`; }, d);
+      else { when = null; hint.textContent = 'Someday means no date.'; }
+    }
+  });
+  d.addEventListener('keydown', e => { if (e.key === 'Escape' && pop) { e.preventDefault(); e.stopPropagation(); closePop(); } });
+  f.addEventListener('submit', e => {
+    e.preventDefault();
+    const title = f.title.value.trim(), err = d.querySelector('.dlg-err');
+    if (!title) { err.textContent = 'Type what you want to add first.'; err.hidden = false; f.title.focus(); return; }
+    const kind = f.kind.value;
+    if (kind === 'task') {
+      const w = f.when.value, date = w === 'today' ? t : w === 'tomorrow' ? add(t, 1) : w === 'pick' ? (when || add(t, 1)) : null;
+      S.tasks.push({ id: uid(), title, date, done: false, order: date ? nextOrder(date) : Math.max(0, ...S.tasks.filter(x => !x.date).map(x => x.order + 1)), push_count: 0, goal_id: f.goal.value || null, due: null, created: t });
+    } else if (kind === 'habit') {
+      const ds = $$('input[name="days"]:checked', f).map(x => +x.value);
+      if (!ds.length) { err.textContent = 'Pick at least one day.'; err.hidden = false; return; }
+      S.habits.push({ id: uid(), name: title, type: f.type.value, days: ds, created: t });
+    } else {
+      const tg = f.target.value.trim(), per = f.for.value;
+      if (tg && !(Number(tg) > 0)) { err.textContent = 'The target needs to be a number, like 4.'; err.hidden = false; f.target.focus(); return; }
+      S.goals.push({ id: uid(), name: title, period: per, start: per === 'week' ? weekStart(t) : monthStart(t), target: tg ? Number(tg) : null, unit: f.unit.value.trim(), manual: 0 });
+    }
+    save(); d.close(); render();
+  });
+}
+
+// ---------- start ----------
+root.addEventListener('click', onClick);
+document.addEventListener('change', onChange);
+document.addEventListener('input', onInput);
+document.addEventListener('keydown', onKey);
+window.addEventListener('hashchange', () => { readHash(); closePop(false); render(); });
+readHash(); if (!location.hash) history.replaceState(null, '', link('day', today()));
+render(); maybeSweep();
+})();
