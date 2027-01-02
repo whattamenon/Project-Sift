@@ -103,3 +103,4 @@ Sid picked a +1 button on each goal row (his words: "Maybe add +1 on goals"). Ta
 - Due dates: "Due" row in the Add box (No due date / Pick a date); open tasks show "Due Fri, 15 Jan".
 - Off-today bar on day, week and month views ("Viewing a past day: ..."), with Back to today / this week / this month (Sid: "Yep, you can do that.").
 - Someday rows get a Today button (Sid: "Do it.").
+- Task edit (Sid: "Yes, add task edit"): click a task's name to change its name, day, due date and goal; Delete has Undo. Drag and tick are unchanged.
