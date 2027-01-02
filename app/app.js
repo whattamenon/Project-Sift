@@ -85,7 +85,7 @@ const cbx = (done, label, attrs = '') => `<label class="cbx"><input type="checkb
 const card = (title, body, id) => `<details class="card"${fold(id, true) ? ' open' : ''} data-fold="${id}"><summary class="card-head"><span>${E(title)}</span>${I.chev}</summary><div class="card-body">${body}</div></details>`;
 const csec = (title, body, meta, id, open = true) => `<details class="collapse"${fold(id, open) ? ' open' : ''} data-fold="${id}"><summary><h2>${title}</h2><span class="collapse-meta">${E(meta)}${I.chev}</span></summary><div class="collapse-body">${body}</div></details>`;
 const fold = (id, dflt) => (S.meta.fold && id in S.meta.fold) ? S.meta.fold[id] : dflt;
-const goalRow = (n, c, id) => `<div class="goal"><span class="goal-name" title="${E(n)}">${E(n)}</span><span class="goal-count" id="gc-${id || ''}">${E(c)}</span>`
+const goalRow = (n, c, id) => `<div class="goal">${id ? `<button class="goal-name name-edit" type="button" data-act="edit-goal" data-goal="${id}" title="Edit ${E(n)}">${E(n)}</button>` : `<span class="goal-name" title="${E(n)}">${E(n)}</span>`}<span class="goal-count" id="gc-${id || ''}">${E(c)}</span>`
   + (id ? `<button class="btn goal-plus" type="button" data-act="goal-plus" data-goal="${id}" aria-label="Add 1 to ${E(n)}" title="Add 1">+1</button>` : '') + '</div>';
 const rows = list => list.join('<div class="divider" role="separator"></div>');
 const seg = (name, opts, val, label = '', cls = '') => `<div class="seg${cls ? ' ' + cls : ''}" role="radiogroup"${label ? ` aria-label="${E(label)}"` : ''}>` + opts.map(([t, v, c]) => `<label><input type="radio" name="${name}" value="${v}"${c ? ` class="${c}"` : ''}${v === val ? ' checked' : ''}>${E(t)}</label>`).join('') + '</div>';
@@ -200,7 +200,7 @@ function weekView() {
       return `<td><label class="hcheck${st === 'today' ? ' is-today' : ''}"><input type="checkbox" aria-label="${E(h.name)}, ${WDN[i]}${st === 'today' ? ' (today)' : ''}" data-act="hlog" data-id="${h.id}" data-date="${d}" id="hl-${h.id}-${i}"${on ? ' checked' : ''}${st === 'later' ? ' disabled' : ''}><span class="hcheck-box">${I.tick.replace('width="14" height="14"', 'width="18" height="18"').replace('<path ', '<path pathLength="1" ')}</span></label></td>`;
     }).join('');
     A += a; B += b;
-    return `<tr><th scope="row" class="hg-name" title="${E(h.name)}">${E(h.name)}${h.type === 'avoid' ? '<span class="hg-tag">Avoid</span>' : ''}</th>${cells}<td class="hg-total">${a} of ${b}</td></tr>`;
+    return `<tr><th scope="row" class="hg-name"><button class="name-edit" type="button" data-act="edit-habit" data-id="${h.id}" title="Edit ${E(h.name)}">${E(h.name)}</button>${h.type === 'avoid' ? '<span class="hg-tag">Avoid</span>' : ''}</th>${cells}<td class="hg-total">${a} of ${b}</td></tr>`;
   }).join('');
   const ti = (t >= ws && t <= add(ws, 6)) ? wdi(t) : -1;
   const grid = hb ? `<table class="hgrid"><colgroup><col>${'<col class="hg-day">'.repeat(7)}<col class="hg-total"></colgroup><thead><tr><th scope="col" class="hg-name">Habit</th>` + [0,1,2,3,4,5,6].map(i => `<th scope="col"${i === ti ? ' class="is-today"' : ''}><abbr title="${WDN[i]} ${dm(add(ws, i))}">${'MTWTFSS'[i]}</abbr></th>`).join('') + `<th scope="col" class="hg-total">Total</th></tr></thead><tbody>${hb}</tbody><tfoot><tr><th scope="row" class="hg-name">This week</th><td colspan="7"></td><td class="hg-total">${A} of ${B}</td></tr></tfoot></table>` : `<p class="card-sub is-empty">${S.habits.length ? 'No habits this week.' : 'No habits yet. Add one with Add anything.'}</p>`;
@@ -317,6 +317,7 @@ document.addEventListener('change', e => {
 function onClick(e) {
   const b = e.target.closest('[data-act]'); if (!b || b.tagName === 'INPUT' || b.tagName === 'TEXTAREA') return;
   const a = b.dataset.act, row = b.closest('[data-task]'), t = row && task(row.dataset.task);
+  if (a === 'edit-goal' || a === 'edit-habit') { const it = a === 'edit-goal' ? S.goals.find(x => x.id === b.dataset.goal) : S.habits.find(x => x.id === b.dataset.id); if (it) openEdit(a === 'edit-goal' ? 'goal' : 'habit', it); return; }
   if (a === 'goal-plus') {
     const g = S.goals.find(x => x.id === b.dataset.goal); if (!g) return;
     g.manual = (g.manual || 0) + 1; save(); render();
@@ -551,6 +552,46 @@ ${gopts.length ? '' : '<!--'}<div class="add-row"><label class="add-label" for="
       S.goals.push({ id: uid(), name: title, period: per, start: per === 'week' ? weekStart(t) : monthStart(t), target: tg ? Number(tg) : null, unit: f.unit.value.trim(), manual: 0 });
     }
     save(); d.close(); render(); toast(msg);
+  });
+}
+
+// Edit box for a habit or a goal: same fields as Add, plus Delete (with Undo)
+function openEdit(kind, it) {
+  if ($('dialog.dlg')) return;
+  closePop(false);
+  const isH = kind === 'habit', noun = isH ? 'habit' : 'goal';
+  const days = 'MTWTFSS'.split('').map((x, i) => `<label class="day-tog"><input type="checkbox" name="days" value="${i}" aria-label="${WDL[i]}"${isH && it.days.includes(i) ? ' checked' : ''}>${x}</label>`).join('');
+  const fields = isH
+    ? `<div class="add-rows"><div class="add-row" role="group" aria-labelledby="ed-ty"><span class="add-label" id="ed-ty">Type</span>${seg('type', [['Do', 'do'], ['Avoid', 'avoid']], it.type || 'do')}</div><div class="add-row" role="group" aria-labelledby="ed-dy"><span class="add-label" id="ed-dy">Days</span><div class="days">${days}</div></div></div>`
+    : `<div class="add-rows"><div class="add-row"><label class="add-label" for="ed-tg">Target</label><div class="add-pair"><label class="inbox" for="ed-tg"><input id="ed-tg" name="target" type="text" inputmode="numeric" placeholder="Number, like 4" value="${it.target ?? ''}"></label><label class="inbox" for="ed-un"><input id="ed-un" name="unit" type="text" placeholder="Unit, like books" aria-label="Unit" value="${E(it.unit || '')}"></label></div></div></div>`;
+  const d = dialog(`<form class="add-form" style="display:contents" novalidate><div class="dlg-head"><h2>Edit ${noun}</h2></div>
+<input class="inbox add-main" type="text" name="title" value="${E(it.name)}" aria-label="Name" autocomplete="off" required>${fields}
+<p class="dlg-err app-note" role="alert" hidden></p>
+<div class="dlg-foot"><button class="btn btn-secondary btn-danger" type="button" data-act="ed-del">Delete ${noun}</button><span class="dlg-actions"><button class="btn btn-secondary" type="button" data-act="ed-cancel">Cancel</button><button class="btn btn-primary" type="submit">Save</button></span></div></form>`);
+  d.setAttribute('aria-label', `Edit ${noun}`);
+  const f = d.querySelector('form'), err = d.querySelector('.dlg-err');
+  f.title.focus(); f.title.select();
+  d.querySelector('[data-act="ed-cancel"]').addEventListener('click', () => d.close());
+  d.addEventListener('click', e => { if (e.target !== d) return; const r = d.getBoundingClientRect(); if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) d.close(); });
+  d.querySelector('[data-act="ed-del"]').addEventListener('click', () => {
+    const list = isH ? S.habits : S.goals, i = list.indexOf(it);
+    list.splice(i, 1); save(); d.close(); render();
+    toast(`Deleted ${it.name}`, () => { list.splice(i, 0, it); save(); render(); toast(`${it.name} is back`); });
+  });
+  f.addEventListener('submit', e => {
+    e.preventDefault();
+    const name = f.title.value.trim();
+    if (!name) { err.textContent = `Give the ${noun} a name first.`; err.hidden = false; f.title.focus(); return; }
+    if (isH) {
+      const ds = $$('input[name="days"]:checked', f).map(x => +x.value);
+      if (!ds.length) { err.textContent = 'Pick at least one day.'; err.hidden = false; return; }
+      Object.assign(it, { name, type: f.type.value, days: ds });
+    } else {
+      const tg = f.target.value.trim();
+      if (tg && !(Number(tg) > 0)) { err.textContent = 'The target needs to be a number, like 4.'; err.hidden = false; f.target.focus(); return; }
+      Object.assign(it, { name, target: tg ? Number(tg) : null, unit: f.unit.value.trim() });
+    }
+    save(); d.close(); render(); toast(`Saved ${name}`);
   });
 }
 
