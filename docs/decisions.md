@@ -89,3 +89,7 @@ Sid picked a +1 button on each goal row (his words: "Maybe add +1 on goals"). Ta
 - Every side card on the day view can collapse.
 - "How was your day?" is one line. The sticky note is separate.
 - One-off monthly items are tasks with a due date, not goals.
+
+## Week view order (2 Jan 2027)
+- Sid: "Let's get tasks up top, habits in maybe a card below that." Order is now Tasks by day, Habits card, Goals, Highlights, Describe your week.
+- Habits card look: Sid picked the big section heading with the week's count ("The big heading works.") over the small side-card label.

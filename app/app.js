@@ -227,8 +227,8 @@ function weekView() {
   const desc = w.description || '';
   const main = `<main class="col col-main"><h1 class="headline">Week of ${dm(ws).replace(/ (\w+)$/, (m, x) => ' ' + MON.find(n => n.startsWith(x)))}</h1>`
     + csec('Tasks by day', `<div class="week-days">${days}</div>`, wt.length ? `${wt.length} task${wt.length !== 1 ? 's' : ''}, ${wt.filter(x => x.done).length} done, ${wt.filter(stuck).length} stuck` : '', 'w-tasks')
-    // habits sit in a card under the tasks; ?habits=b previews the second look until Sid picks
-    + (QS.get('habits') === 'b' ? csec('Habits', grid, hb ? `${A} of ${B} this week` : '', 'w-habits').replace('class="collapse"', 'class="collapse collapse-card"') : card('Habits', grid, 'w-habits').replace('class="card"', 'class="card card-main"'))
+    // habits sit in a card under the tasks, with the same heading as the other sections (Sid's pick)
+    + csec('Habits', grid, hb ? `${A} of ${B} this week` : '', 'w-habits').replace('class="collapse"', 'class="collapse collapse-card"')
     + csec('Goals', gw.length ? rows(gw.map(g => goalRow(g.name, goalText(g), g.id))) : '<p class="card-sub is-empty">No goals this week.</p>', `${gw.length} this week`, 'w-goals')
     + csec('Highlights', items, hl.length ? String(hl.length) : '', 'w-hl')
     + csec('Describe your week', `<textarea id="wk-desc" class="notefield" maxlength="280" placeholder="A few lines on how the week went" aria-label="Describe your week" aria-describedby="wk-desc-n" data-act="wdesc">${E(desc)}</textarea><p class="notefield-foot" id="wk-desc-n">${desc.length} of 280</p>`, '', 'w-desc')
