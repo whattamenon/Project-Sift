@@ -70,13 +70,17 @@ const WORD = { great: 'On track', ok: 'Close', bad: 'Behind' };
 let R = { view: 'day', date: today() };
 function readHash() {
   const [, v, d] = location.hash.split('/');
-  const view = ['day', 'week', 'month'].includes(v) ? v : 'day';
+  const view = ['day', 'week', 'month', 'habits'].includes(v) ? v : 'day';
   let date = /^\d{4}-\d{2}(-\d{2})?$/.test(d || '') ? (d.length === 7 ? d + '-01' : d) : today();
   if (view === 'week') date = weekStart(date);
   if (view === 'month') date = monthStart(date);
+  if (view === 'habits') date = hmode() === 'month' ? monthStart(date) : weekStart(date);
   R = { view, date };
 }
 const link = (view, date) => `#/${view}/${view === 'month' ? date.slice(0, 7) : view === 'week' ? weekStart(date) : date}`;
+const hmode = () => (S.meta && S.meta.hmode) || 'week';
+// the period a view steps by: day, week or month (Habits follows its Week / Month toggle)
+const unitOf = v => v === 'habits' ? hmode() : v;
 const go = (view, date) => { location.hash = link(view, date); };
 let calMonth = monthStart(today());
 
@@ -92,7 +96,7 @@ const seg = (name, opts, val, label = '', cls = '') => `<div class="seg${cls ? '
 
 // Shown when the view is off today, so a change doesn't land on the wrong day
 function offBar() {
-  const t = today(), v = R.view;
+  const t = today(), v = unitOf(R.view);
   const here = v === 'day' ? R.date === t : v === 'week' ? R.date === weekStart(t) : R.date === monthStart(t);
   if (here) return '';
   const past = v === 'day' ? R.date < t : v === 'week' ? R.date < weekStart(t) : R.date < monthStart(t);
@@ -138,9 +142,9 @@ const faceSvg = m => `<svg width="22" height="22" viewBox="0 0 24 24" fill="none
 // ---------- header ----------
 function header() {
   const v = R.view, d = R.date;
-  const label = v === 'day' ? dmy(d) : v === 'week' ? `${dm(d)} – ${dm(add(d, 6))}` : `${MON[parse(d).getMonth()]} ${parse(d).getFullYear()}`;
-  const unit = v;
-  const nav = [['Today', 'day'], ['Week', 'week'], ['Month', 'month']].map(([t, k]) => `<a href="${link(k, k === 'day' ? today() : k === 'week' && v === 'month' && today().slice(0, 7) === d.slice(0, 7) ? today() : d)}" class="navpill${k === v ? ' is-on' : ''}"${k === v ? ' aria-current="page"' : ''}>${t}</a>`).join('');
+  const unit = unitOf(v);
+  const label = unit === 'day' ? dmy(d) : unit === 'week' ? `${dm(d)} – ${dm(add(d, 6))}` : `${MON[parse(d).getMonth()]} ${parse(d).getFullYear()}`;
+  const nav = [['Today', 'day'], ['Week', 'week'], ['Month', 'month'], ['Habits', 'habits']].map(([t, k]) => `<a href="${link(k, k === 'day' ? today() : k === 'week' && v === 'month' && today().slice(0, 7) === d.slice(0, 7) ? today() : d)}" class="navpill${k === v ? ' is-on' : ''}"${k === v ? ' aria-current="page"' : ''}>${t}</a>`).join('');
   const sw = SWITCH.replace('class="theme-dark"', `class="theme-dark" data-act="theme"${S.meta.theme === 'dark' ? ' checked' : ''}`);
   return `<header class="day-head"><div class="day-head-left"><span class="wordmark">Sift</span><nav class="navpills" aria-label="Views">${nav}</nav></div>`
     + `<div class="day-head-right">${sw}<button class="btn btn-icon btn-outline" type="button" data-act="prev" aria-label="Previous ${unit}">${I.left}</button>`
@@ -248,6 +252,42 @@ function weekView() {
   return `<div class="day-cols two"><aside class="col col-side">${tracker}</aside>${main}</div>`;
 }
 
+// ---------- habits view ----------
+const habitCount = (h, ds) => { let a = 0, b = 0; ds.forEach(d => { if (dueOn(h, d)) { b++; if (S.habitLog[h.id + '|' + d]) a++; } }); return [a, b]; };
+// one tick box; past and today can be ticked, future days stay locked
+function hcell(h, d, t, label, sm) {
+  if (!dueOn(h, d)) return `<span class="hcell-off${sm ? ' is-sm' : ''}" aria-hidden="true"></span>`;
+  const on = !!S.habitLog[h.id + '|' + d], later = d > t, now = d === t;
+  const tick = sm ? I.tick.replace('<path ', '<path pathLength="1" ') : I.tick.replace('width="14" height="14"', 'width="18" height="18"').replace('<path ', '<path pathLength="1" ');
+  return `<label class="hcheck${sm ? ' hcheck-sm' : ''}${now ? ' is-today' : ''}"><input type="checkbox" aria-label="${E(h.name)}, ${label}${now ? ' (today)' : ''}" data-act="hlog" data-id="${h.id}" data-date="${d}" id="hx-${h.id}-${d}"${on ? ' checked' : ''}${later ? ' disabled' : ''}><span class="hcheck-box">${tick}</span></label>`;
+}
+function habitsView() {
+  const t = today(), mode = hmode(), d0 = R.date;
+  const ds = mode === 'week' ? [0,1,2,3,4,5,6].map(i => add(d0, i)) : [...Array(daysIn(d0))].map((_, i) => d0.slice(0, 8) + p2(i + 1));
+  const name = h => `<button class="name-edit" type="button" data-act="edit-habit" data-id="${h.id}" title="Edit ${E(h.name)}">${E(h.name)}</button>${h.type === 'avoid' ? '<span class="hg-tag">Avoid</span>' : ''}`;
+  const toggle = `<div class="seg habits-mode" role="group" aria-label="Show habits by">${[['Week', 'week'], ['Month', 'month']].map(([l, v]) => `<button type="button" class="seg-btn${v === mode ? ' is-on' : ''}" data-act="hmode" data-mode="${v}" aria-pressed="${v === mode}">${l}</button>`).join('')}</div>`;
+  let body = '', A = 0, B = 0;
+  if (!S.habits.length) body = '<p class="card-sub is-empty">No habits yet. Add one with Add anything.</p>';
+  else if (mode === 'week') {
+    const ti = ds.indexOf(t);
+    body = `<table class="hgrid"><colgroup><col>${'<col class="hg-day">'.repeat(7)}<col class="hg-total"></colgroup><thead><tr><th scope="col" class="hg-name">Habit</th>` + ds.map((d, i) => `<th scope="col"${i === ti ? ' class="is-today"' : ''}><abbr title="${WDN[i]} ${dm(d)}">${'MTWTFSS'[i]}</abbr></th>`).join('') + '<th scope="col" class="hg-total">Total</th></tr></thead><tbody>'
+      + S.habits.map(h => { const [a, b] = habitCount(h, ds); A += a; B += b; return `<tr><th scope="row" class="hg-name">${name(h)}</th>${ds.map((d, i) => `<td>${hcell(h, d, t, WDN[i])}</td>`).join('')}<td class="hg-total">${a} of ${b}</td></tr>`; }).join('') + '</tbody></table>';
+  } else if (QS.get('hm') === 'b') {
+    // B: a small month calendar per habit
+    const first = wdi(d0);
+    body = '<div class="hcal-grid">' + S.habits.map(h => { const [a, b] = habitCount(h, ds); A += a; B += b;
+      return `<section class="hcal" aria-label="${E(h.name)}"><div class="hcal-head"><span class="hcal-name">${name(h)}</span><span class="goal-count">${a} of ${b}</span></div><div class="hcal-days">${WDN.map(x => `<span class="hcal-wd" aria-hidden="true">${x[0]}</span>`).join('')}${'<span aria-hidden="true"></span>'.repeat(first)}${ds.map(d => hcell(h, d, t, short(d), true)).join('')}</div></section>`; }).join('') + '</div>';
+  } else {
+    // A: one strip per habit, a box for every day of the month
+    body = `<div class="hstrip-wrap"><table class="hgrid hstrip"><thead><tr><th scope="col" class="hg-name">Habit</th>${ds.map(d => `<th scope="col"${d === t ? ' class="is-today"' : ''}><abbr title="${short(d)}">${+d.slice(8)}</abbr></th>`).join('')}<th scope="col" class="hg-total">Total</th></tr></thead><tbody>`
+      + S.habits.map(h => { const [a, b] = habitCount(h, ds); A += a; B += b; return `<tr><th scope="row" class="hg-name">${name(h)}</th>${ds.map(d => `<td>${hcell(h, d, t, short(d), true)}</td>`).join('')}<td class="hg-total">${a} of ${b}</td></tr>`; }).join('') + '</tbody></table></div>';
+  }
+  const period = mode === 'week' ? 'this week' : 'this month';
+  const main = `<main class="col col-main">${offBar()}<div class="habits-top"><h1 class="headline">Habits</h1>${toggle}</div>`
+    + `<section class="habits-body" aria-label="Habits ${period}"><p class="habits-sum">${S.habits.length ? `${A} of ${B} ${period}` : ''}</p>${body}</section></main>`;
+  return `<div class="day-cols one">${main}</div>`;
+}
+
 // ---------- month view ----------
 function monthView() {
   const m = R.date, n = daysIn(m), first = wdi(m), t = today();
@@ -268,7 +308,10 @@ function monthView() {
   const grp = (h, l) => `<div class="pair-col"><h3>${h}</h3>${rows(l.map(x => goalRow(x.title, short(x.due))))}</div>`;
   const dueBody = due.length ? [soon.length ? grp('This week', soon) : '', later.length ? grp('Later this month', later) : ''].filter(Boolean).join('<div class="divider" role="separator"></div>') : '<p class="card-sub is-empty">Nothing due this month.</p>';
   const main = `<main class="col col-main month-main">${offBar()}<h1 class="headline">${MON[parse(m).getMonth()]} ${parse(m).getFullYear()}</h1><div class="mgrid">${cells}</div>`
-    + csec('Goals', gm.length ? rows(gm.map(g => goalRow(g.name, goalText(g), g.id))) : '<p class="card-sub is-empty">No goals this month.</p>', `${gm.length} this month`, 'm-goals') + '</main>';
+    + csec('Goals', gm.length ? rows(gm.map(g => goalRow(g.name, goalText(g), g.id))) : '<p class="card-sub is-empty">No goals this month.</p>', `${gm.length} this month`, 'm-goals')
+    + (() => { const ds = [...Array(n)].map((_, i) => m.slice(0, 8) + p2(i + 1)), st = S.habits.map(h => habitCount(h, ds));
+        return csec('Habits', S.habits.length ? rows(S.habits.map((h, i) => `<div class="goal"><span class="goal-name" title="${E(h.name)}">${E(h.name)}${h.type === 'avoid' ? '<span class="hg-tag">Avoid</span>' : ''}</span><span class="goal-count">${st[i][0]} of ${st[i][1]}</span></div>`)) + `<a class="btn btn-secondary m-habits-link" href="${link('habits', m)}" data-act="to-habits-month">Open in Habits</a>` : '<p class="card-sub is-empty">No habits yet. Add one with Add anything.</p>', S.habits.length ? `${st.reduce((x, y) => x + y[0], 0)} of ${st.reduce((x, y) => x + y[1], 0)} this month` : '', 'm-habits'); })()
+    + '</main>';
   return `<div class="day-cols two-r">${main}<aside class="col col-side">${card('Due this month', dueBody, 'due')}</aside></div>`;
 }
 
@@ -277,9 +320,9 @@ const root = document.getElementById('app');
 function render() {
   const a = document.activeElement, fid = a && a.id, sel = a && 'selectionStart' in a ? [a.selectionStart, a.selectionEnd] : null;
   document.documentElement.dataset.theme = S.meta.theme === 'dark' ? 'dark' : 'light';
-  const body = R.view === 'week' ? weekView() : R.view === 'month' ? monthView() : dayView();
+  const body = R.view === 'week' ? weekView() : R.view === 'month' ? monthView() : R.view === 'habits' ? habitsView() : dayView();
   root.innerHTML = `<div class="theme-scope day">${header()}${body}</div>`;
-  document.title = `Sift, ${R.view === 'day' ? long(R.date) : R.view === 'week' ? 'week of ' + dm(R.date) : MON[parse(R.date).getMonth()] + ' ' + parse(R.date).getFullYear()}`;
+  document.title = `Sift, ${R.view === 'habits' ? 'habits' : R.view === 'day' ? long(R.date) : R.view === 'week' ? 'week of ' + dm(R.date) : MON[parse(R.date).getMonth()] + ' ' + parse(R.date).getFullYear()}`;
   if (fid) { const el = document.getElementById(fid); if (el) { el.focus({ preventScroll: true }); if (sel && 'setSelectionRange' in el) try { el.setSelectionRange(...sel); } catch {} } }
 }
 setInterval(() => { $$('[data-clock]').forEach(e => e.textContent = hm()); $$('[data-tz]').forEach(e => e.textContent = hm(e.dataset.tz)); }, 20000);
@@ -342,8 +385,10 @@ function onClick(e) {
   else if (a === 'delete' && t) { S.tasks = S.tasks.filter(x => x !== t); save(); render(); }
   else if (a === 'stuck-delete') { S.tasks = S.tasks.filter(x => x.id !== b.dataset.id); save(); render(); }
   else if (a === 'stuck-pick') { const s = task(b.dataset.id); openPicker(b, s.date, d => { moveTask(s, d, d > s.date); save(); render(); }); }
-  else if (a === 'back-today') { const t = today(); calMonth = monthStart(t); go(R.view, R.view === 'day' ? t : R.view === 'week' ? weekStart(t) : monthStart(t)); }
-  else if (a === 'prev' || a === 'next') { const k = a === 'prev' ? -1 : 1; go(R.view, R.view === 'day' ? add(R.date, k) : R.view === 'week' ? add(R.date, 7 * k) : addMonths(R.date, k)); }
+  else if (a === 'to-habits-month') { e.preventDefault(); S.meta.hmode = 'month'; save(); go('habits', R.date); }
+  else if (a === 'back-today') { const t = today(), u = unitOf(R.view); calMonth = monthStart(t); go(R.view, u === 'day' ? t : u === 'week' ? weekStart(t) : monthStart(t)); }
+  else if (a === 'prev' || a === 'next') { const k = a === 'prev' ? -1 : 1, u = unitOf(R.view); go(R.view, u === 'day' ? add(R.date, k) : u === 'week' ? add(R.date, 7 * k) : addMonths(R.date, k)); }
+  else if (a === 'hmode') { S.meta.hmode = b.dataset.mode; save(); go('habits', b.dataset.mode === 'month' ? monthStart(R.date) : (R.date.slice(0, 7) === today().slice(0, 7) ? weekStart(today()) : R.date)); readHash(); render(); }
   else if (a === 'pick-head') openPicker(b, R.view === 'month' ? R.date : R.date, d => go(R.view, d));
   else if (a === 'cal-prev' || a === 'cal-next') { calMonth = addMonths(calMonth, a === 'cal-prev' ? -1 : 1); render(); $(`[data-act="${a}"]`).focus(); }
   else if (a === 'cal-today') { calMonth = monthStart(today()); render(); const x = $('[data-act="cal-next"]'); if (x) x.focus(); }
