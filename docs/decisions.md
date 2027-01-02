@@ -111,4 +111,4 @@ Sid picked a +1 button on each goal row (his words: "Maybe add +1 on goals"). Ta
 - Avoid habits count in the charts; a kept day counts as done.
 - Month is an overview only: a dot per day, nothing to tick. Ticking stays in Week. The calendar variant (?hm=b) is gone.
 - Totals sit at heading size beside the section title ("17 of 38 this week"), with the label small.
-- `?sample` fills the tab with made-up habits in memory only, so the charts can be judged before real history builds up.
+- No sample data in the app (Sid: "remove the sample data now"); the charts fill in from real ticks after two weeks.

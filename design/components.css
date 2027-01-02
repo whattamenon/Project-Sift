@@ -254,7 +254,6 @@ input.inbox{padding:0 var(--space-3)}
 .htotal-n{font-size:var(--text-heading-size);line-height:var(--text-heading-line);font-weight:var(--font-weight-semibold);font-variant-numeric:tabular-nums}
 .htotal-l{font-size:var(--text-label-size);color:var(--color-text-muted)}
 .hgrid abbr,.hstrip abbr{text-decoration:none}
-.viz-sample{margin:0;padding:var(--space-3) var(--space-4);border-radius:var(--radius-md);background:var(--color-surface-muted);font-size:var(--text-label-size);color:var(--color-text-muted)}
 .viz-two{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:var(--space-5)}
 .viz-panel{background:var(--color-surface);border-radius:var(--radius-lg);padding:var(--space-5);display:flex;flex-direction:column;gap:var(--space-3);min-width:0}
 .viz-h{margin:0;font-size:var(--text-label-size);font-weight:var(--font-weight-medium);color:var(--color-text-muted)}

@@ -254,20 +254,6 @@ function weekView() {
 
 // ---------- habits view (layout A, Stacked: the period, then trends, then each habit) ----------
 const pct = v => v == null ? '–' : Math.round(v * 100) + '%';
-// ?sample fills this tab with made-up habits; kept in memory only, never saved
-let SAMPLE = null;
-function sampleData(t) {
-  let seed = 11; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-  const defs = [['Read 20 pages', 'do', [0,1,2,3,4,5,6], 0.62, 0.25], ['Gym', 'do', [0,2,4], 0.62, 0.2], ['Walk 8k steps', 'do', [0,1,2,3,4,5,6], 0.5, 0.2], ['Sleep by 11', 'do', [0,1,2,3,4,5,6], 0.45, 0.2], ['No sugar', 'avoid', [0,1,2,3,4,5,6], 0.66, 0.12], ['No phone in bed', 'avoid', [0,1,2,3,4,5,6], 0.55, 0.2]];
-  const start = add(t, -83), log = {};
-  const habits = defs.map(([name, type, days, base, lift], k) => {
-    const id = 'sample' + k;
-    for (let i = 0; i < 84; i++) { const d = add(start, i); if (days.includes(wdi(d)) && rnd() < base + lift * i / 83 - (wdi(d) > 4 ? 0.14 : 0)) log[id + '|' + d] = true; }
-    return { id, name, type, days, created: start };
-  });
-  return { habits, log, sample: true };
-}
-const hsrc = () => QS.has('sample') ? (SAMPLE = SAMPLE || sampleData(today())) : { habits: S.habits, log: S.habitLog };
 const habitCount = (h, ds, log = S.habitLog) => { let a = 0, b = 0; ds.forEach(d => { if (dueOn(h, d)) { b++; if (log[h.id + '|' + d]) a++; } }); return [a, b]; };
 // one tick box; past and today can be ticked, future days stay locked
 function hcell(h, d, t, label, log = S.habitLog) {
@@ -327,11 +313,11 @@ function weekdayBars(rates) {
   }).join('') + '</svg>';
 }
 function habitsView() {
-  const t = today(), mode = hmode(), d0 = R.date, src = hsrc(), log = src.log, hs = src.habits;
+  const t = today(), mode = hmode(), d0 = R.date, log = S.habitLog, hs = S.habits;
   const ds = mode === 'week' ? [0,1,2,3,4,5,6].map(i => add(d0, i)) : [...Array(daysIn(d0))].map((_, i) => d0.slice(0, 8) + p2(i + 1));
   const end = ds[ds.length - 1] < t ? ds[ds.length - 1] : t;
   const tag = h => h.type === 'avoid' ? '<span class="hg-tag">Avoid</span>' : '';
-  const name = h => (src.sample ? `<span class="nm">${E(h.name)}</span>` : `<button class="name-edit" type="button" data-act="edit-habit" data-id="${h.id}" title="Edit ${E(h.name)}">${E(h.name)}</button>`) + tag(h);
+  const name = h => `<button class="name-edit" type="button" data-act="edit-habit" data-id="${h.id}" title="Edit ${E(h.name)}">${E(h.name)}</button>` + tag(h);
   const toggle = `<div class="seg habits-mode" role="group" aria-label="Show habits by">${[['Week', 'week'], ['Month', 'month']].map(([l, v]) => `<button type="button" class="seg-btn${v === mode ? ' is-on' : ''}" data-act="hmode" data-mode="${v}" aria-pressed="${v === mode}">${l}</button>`).join('')}</div>`;
   const sec = (title, total, body) => `<section class="hsec"><div class="hsec-head"><h2>${title}</h2>${total || ''}</div>${body}</section>`;
   const thisPeriod = mode === 'week' ? weekStart(t) === d0 : monthStart(t) === d0;
@@ -356,14 +342,13 @@ function habitsView() {
     const allW = st[0].weeks.map((_, k) => vavg(st.map(x => x.weekly[k]))), allD = [0,1,2,3,4,5,6].map(k => vavg(st.map(x => x.wd[k])));
     const panel = (h3, sub, body) => `<section class="viz-panel"><h3 class="viz-h">${h3}</h3><p class="viz-sub">${sub}</p>${body}</section>`;
     const trends = allW.filter(v => v != null).length < 2
-      ? '<p class="card-sub is-empty">Trends show up after two weeks of ticking. Add ?sample to the address to see them with made-up habits.</p>'
+      ? '<p class="card-sub is-empty">Your trends show up after two weeks of ticking habits.</p>'
       : `<div class="viz-two">${panel('Each week', 'Share of planned habits done, last 12 weeks', lineChart(st[0].weeks, allW))}${panel('By weekday', 'Share done, last 12 weeks', weekdayBars(allD))}</div>`;
     const word = h => h.type === 'avoid' ? 'kept' : 'done';
     const rows = `<div class="viz-rows">${hs.map((h, i) => `<div class="viz-row"><span class="viz-name">${E(h.name)}${tag(h)}</span>${spark(st[i].weekly, `${h.name}, last 12 weeks`)}<span class="viz-stat">${st[i].m30 == null ? 'Nothing planned yet' : `${pct(st[i].m30)} ${word(h)}, last 30 days`}</span><span class="viz-stat">${st[i].cur} day${st[i].cur !== 1 ? 's' : ''} in a row, best ${st[i].best}</span></div>`).join('')}</div>`;
     main = sec(title, total, period) + sec('Trends', '', trends) + sec('Each habit', '', rows);
   }
-  const note = src.sample ? '<p class="viz-sample" role="note">Sample data: made-up habits, shown because the address has ?sample. Nothing here is saved.</p>' : '';
-  return `<div class="day-cols one"><main class="col col-main">${offBar()}<div class="habits-top"><h1 class="headline">Habits</h1>${toggle}</div>${note}${main}</main></div>`;
+  return `<div class="day-cols one"><main class="col col-main">${offBar()}<div class="habits-top"><h1 class="headline">Habits</h1>${toggle}</div>${main}</main></div>`;
 }
 
 // ---------- month view ----------
@@ -478,7 +463,7 @@ function onChange(e) {
   const d = R.date;
   if (a === 'done') { const t = task(el.closest('[data-task]').dataset.task); t.done = el.checked; save(); render(); }
   else if (a === 'pill') { const k = el.dataset.id + '|' + d; if (el.checked) S.dayHabit[k] = true; else delete S.dayHabit[k]; save(); render(); }
-  else if (a === 'hlog') { const k = el.dataset.id + '|' + el.dataset.date, lg = el.dataset.id.startsWith('sample') && SAMPLE ? SAMPLE.log : S.habitLog; if (el.checked) lg[k] = true; else delete lg[k]; if (lg === S.habitLog) save(); render(); }
+  else if (a === 'hlog') { const k = el.dataset.id + '|' + el.dataset.date; if (el.checked) S.habitLog[k] = true; else delete S.habitLog[k]; save(); render(); }
   else if (a === 'checkin') {
     let v = el.value.trim();
     if (el.dataset.metric === 'wake') { if (/^\d{2}$/.test(v)) v = v + ':00'; else if (v && !/^\d{2}:\d{2}$/.test(v)) { hint(el, 'wake', true); return; } }
