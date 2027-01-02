@@ -104,3 +104,4 @@ Sid picked a +1 button on each goal row (his words: "Maybe add +1 on goals"). Ta
 - Off-today bar on day, week and month views ("Viewing a past day: ..."), with Back to today / this week / this month (Sid: "Yep, you can do that.").
 - Someday rows get a Today button (Sid: "Do it.").
 - Task edit (Sid: "Yes, add task edit"): click a task's name to change its name, day, due date and goal; Delete has Undo. Drag and tick are unchanged.
+- Habits tab (Sid: "Okay, build it."; "Don't remove it from the week for now."): Habits sits next to Today, Week and Month, with a Week / Month toggle, tickable, same data as everywhere. Month view lists each habit's count with a link to the tab. Week view's habits card is unchanged. Month layout pending Sid's pick: A strip (default) or B calendar per habit (?hm=b).
