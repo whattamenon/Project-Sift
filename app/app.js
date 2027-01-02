@@ -90,6 +90,17 @@ const goalRow = (n, c, id) => `<div class="goal">${id ? `<button class="goal-nam
 const rows = list => list.join('<div class="divider" role="separator"></div>');
 const seg = (name, opts, val, label = '', cls = '') => `<div class="seg${cls ? ' ' + cls : ''}" role="radiogroup"${label ? ` aria-label="${E(label)}"` : ''}>` + opts.map(([t, v, c]) => `<label><input type="radio" name="${name}" value="${v}"${c ? ` class="${c}"` : ''}${v === val ? ' checked' : ''}>${E(t)}</label>`).join('') + '</div>';
 
+// Shown when the view is off today, so a change doesn't land on the wrong day
+function offBar() {
+  const t = today(), v = R.view;
+  const here = v === 'day' ? R.date === t : v === 'week' ? R.date === weekStart(t) : R.date === monthStart(t);
+  if (here) return '';
+  const past = v === 'day' ? R.date < t : v === 'week' ? R.date < weekStart(t) : R.date < monthStart(t);
+  const what = v === 'day' ? long(R.date) : v === 'week' ? `${dm(R.date)} to ${dm(add(R.date, 6))}` : `${MON[parse(R.date).getMonth()]} ${parse(R.date).getFullYear()}`;
+  const back = v === 'day' ? 'Back to today' : v === 'week' ? 'Back to this week' : 'Back to this month';
+  return `<div class="stuck offbar" role="status"><span>Viewing ${past ? 'a past' : 'a future'} ${v === 'day' ? 'day' : v}: ${E(what)}.</span><span class="stuck-actions"><button class="btn btn-secondary" type="button" data-act="back-today" aria-keyshortcuts="T">${back}</button></span></div>`;
+}
+
 function taskRow(t, { handle = true, someday = false } = {}) {
   const g = t.goal_id && S.goals.find(x => x.id === t.goal_id);
   const tag = (g ? `<span class="task-goal" title="Counts toward ${E(g.name)}">${E(g.name)}</span>` : '') + (t.due && !t.done ? `<span class="task-tag">Due ${E(short(t.due))}</span>` : '') + (stuck(t) ? `<span class="task-tag">Moved ${t.push_count} times</span>` : '');
@@ -97,6 +108,7 @@ function taskRow(t, { handle = true, someday = false } = {}) {
     + (handle ? `<span class="task-handle" role="img" aria-label="Drag to move, or press Alt and the up or down arrow" title="Drag to move, or Alt + ↑/↓">${I.handle}</span>` : '')
     + cbx(t.done, t.title, `data-act="done" id="cb-${t.id}"`)
     + `<span class="task-title" title="${E(t.title)}">${E(t.title)}</span>${tag}<span class="task-actions">`
+    + (someday ? `<button class="btn btn-ghost btn-sm" type="button" data-act="to-today" aria-label="Move ${E(t.title)} to today" title="Move to today">Today</button>` : '')
     + `<button class="btn btn-icon" type="button" data-act="tomorrow" aria-label="${someday ? 'Plan' : 'Move'} ${E(t.title)} ${someday ? 'for' : 'to'} tomorrow" title="${someday ? 'Plan for tomorrow' : 'Move to tomorrow'}">${I.tomorrow}</button>`
     + `<button class="btn btn-icon btn-danger" type="button" data-act="delete" aria-label="Delete ${E(t.title)}" title="Delete">${I.trash}</button></span></div>`;
 }
@@ -153,7 +165,7 @@ function dayView() {
   const gw = goalsFor('week', weekStart(d)), gm = goalsFor('month', monthStart(d));
   const col = (h, gs, none) => `<div class="pair-col"><h3>${h}</h3>` + (gs.length ? rows(gs.map(g => goalRow(g.name, goalText(g), g.id))) : `<p class="card-sub is-empty">${none}</p>`) + '</div>';
   const isToday = d === today();
-  const main = `<main class="col col-main"><h1 class="headline">${long(d)}${isToday ? ` <time data-clock>${hm()}</time>` : ''}</h1>`
+  const main = `<main class="col col-main">${offBar()}<h1 class="headline">${long(d)}${isToday ? ` <time data-clock>${hm()}</time>` : ''}</h1>`
     + csec(isToday ? 'Today' : 'Tasks', taskList(list, { date: d }) + stuckHtml, list.length ? `${done} of ${list.length} done` : '', 'today')
     + csec('Habits', pills, habits.length ? `${hOn} of ${habits.length} done` : '', 'habits')
     + csec('Goals', `<div class="pair">${col('This week', gw, 'No goals this week.')}${col('This month', gm, 'No goals this month.')}</div>`, `${gw.length} this week, ${gm.length} this month`, 'goals')
@@ -225,7 +237,7 @@ function weekView() {
   const hl = w.highlights || [];
   const items = `<div class="list list-items" aria-label="Highlights">` + hl.map((x, i) => `<div class="item"><span class="item-text" title="${E(x)}">${E(x)}</span><span class="item-actions"><button class="btn btn-icon btn-danger" type="button" data-act="hl-del" data-i="${i}" aria-label="Delete ${E(x)}" title="Delete">${I.trash}</button></span></div>`).join('') + `<p class="empty empty-none">No highlights yet.</p><label class="add"><span class="add-icon">${I.plus}</span><input type="text" placeholder="Add a highlight" aria-label="Add a highlight" data-act="hl-add" id="hl-add"></label></div>`;
   const desc = w.description || '';
-  const main = `<main class="col col-main"><h1 class="headline">Week of ${dm(ws).replace(/ (\w+)$/, (m, x) => ' ' + MON.find(n => n.startsWith(x)))}</h1>`
+  const main = `<main class="col col-main">${offBar()}<h1 class="headline">Week of ${dm(ws).replace(/ (\w+)$/, (m, x) => ' ' + MON.find(n => n.startsWith(x)))}</h1>`
     + csec('Tasks by day', `<div class="week-days">${days}</div>`, wt.length ? `${wt.length} task${wt.length !== 1 ? 's' : ''}, ${wt.filter(x => x.done).length} done, ${wt.filter(stuck).length} stuck` : '', 'w-tasks')
     // habits sit in a card under the tasks, with the same heading as the other sections (Sid's pick)
     + csec('Habits', grid, hb ? `${A} of ${B} this week` : '', 'w-habits').replace('class="collapse"', 'class="collapse collapse-card"')
@@ -255,7 +267,7 @@ function monthView() {
   const we = add(weekStart(t), 6), soon = due.filter(x => x.due <= we), later = due.filter(x => x.due > we);
   const grp = (h, l) => `<div class="pair-col"><h3>${h}</h3>${rows(l.map(x => goalRow(x.title, short(x.due))))}</div>`;
   const dueBody = due.length ? [soon.length ? grp('This week', soon) : '', later.length ? grp('Later this month', later) : ''].filter(Boolean).join('<div class="divider" role="separator"></div>') : '<p class="card-sub is-empty">Nothing due this month.</p>';
-  const main = `<main class="col col-main month-main"><h1 class="headline">${MON[parse(m).getMonth()]} ${parse(m).getFullYear()}</h1><div class="mgrid">${cells}</div>`
+  const main = `<main class="col col-main month-main">${offBar()}<h1 class="headline">${MON[parse(m).getMonth()]} ${parse(m).getFullYear()}</h1><div class="mgrid">${cells}</div>`
     + csec('Goals', gm.length ? rows(gm.map(g => goalRow(g.name, goalText(g), g.id))) : '<p class="card-sub is-empty">No goals this month.</p>', `${gm.length} this month`, 'm-goals') + '</main>';
   return `<div class="day-cols two-r">${main}<aside class="col col-side">${card('Due this month', dueBody, 'due')}</aside></div>`;
 }
@@ -324,10 +336,12 @@ function onClick(e) {
     toast(`${g.name}: ${goalText(g)}`, () => { g.manual = Math.max(0, (g.manual || 0) - 1); save(); render(); toast(`${g.name}: ${goalText(g)}`); });
     return;
   }
+  if (a === 'to-today' && t) { moveTask(t, today(), false); save(); render(); toast('Moved to Today'); return; }
   if (a === 'tomorrow' && t) { if (t.date) moveTask(t, add(t.date < today() ? today() : t.date, 1), true); else moveTask(t, add(today(), 1), false); save(); render(); }
   else if (a === 'delete' && t) { S.tasks = S.tasks.filter(x => x !== t); save(); render(); }
   else if (a === 'stuck-delete') { S.tasks = S.tasks.filter(x => x.id !== b.dataset.id); save(); render(); }
   else if (a === 'stuck-pick') { const s = task(b.dataset.id); openPicker(b, s.date, d => { moveTask(s, d, d > s.date); save(); render(); }); }
+  else if (a === 'back-today') { const t = today(); calMonth = monthStart(t); go(R.view, R.view === 'day' ? t : R.view === 'week' ? weekStart(t) : monthStart(t)); }
   else if (a === 'prev' || a === 'next') { const k = a === 'prev' ? -1 : 1; go(R.view, R.view === 'day' ? add(R.date, k) : R.view === 'week' ? add(R.date, 7 * k) : addMonths(R.date, k)); }
   else if (a === 'pick-head') openPicker(b, R.view === 'month' ? R.date : R.date, d => go(R.view, d));
   else if (a === 'cal-prev' || a === 'cal-next') { calMonth = addMonths(calMonth, a === 'cal-prev' ? -1 : 1); render(); $(`[data-act="${a}"]`).focus(); }
