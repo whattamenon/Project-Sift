@@ -107,7 +107,7 @@ function taskRow(t, { handle = true, someday = false } = {}) {
   return `<div class="task${t.done ? ' is-done' : ''}" data-task="${t.id}"${handle ? ' draggable="true"' : ''}>`
     + (handle ? `<span class="task-handle" role="img" aria-label="Drag to move, or press Alt and the up or down arrow" title="Drag to move, or Alt + ↑/↓">${I.handle}</span>` : '')
     + cbx(t.done, t.title, `data-act="done" id="cb-${t.id}"`)
-    + `<span class="task-title" title="${E(t.title)}">${E(t.title)}</span>${tag}<span class="task-actions">`
+    + `<button class="task-title name-edit" type="button" data-act="edit-task" title="Edit ${E(t.title)}">${E(t.title)}</button>${tag}<span class="task-actions">`
     + (someday ? `<button class="btn btn-ghost task-today" type="button" data-act="to-today" aria-label="Move ${E(t.title)} to today" title="Move to today">Today</button>` : '')
     + `<button class="btn btn-icon" type="button" data-act="tomorrow" aria-label="${someday ? 'Plan' : 'Move'} ${E(t.title)} ${someday ? 'for' : 'to'} tomorrow" title="${someday ? 'Plan for tomorrow' : 'Move to tomorrow'}">${I.tomorrow}</button>`
     + `<button class="btn btn-icon btn-danger" type="button" data-act="delete" aria-label="Delete ${E(t.title)}" title="Delete">${I.trash}</button></span></div>`;
@@ -336,6 +336,7 @@ function onClick(e) {
     toast(`${g.name}: ${goalText(g)}`, () => { g.manual = Math.max(0, (g.manual || 0) - 1); save(); render(); toast(`${g.name}: ${goalText(g)}`); });
     return;
   }
+  if (a === 'edit-task' && t) { openEditTask(t); return; }
   if (a === 'to-today' && t) { moveTask(t, today(), false); save(); render(); toast('Moved to Today'); return; }
   if (a === 'tomorrow' && t) { if (t.date) moveTask(t, add(t.date < today() ? today() : t.date, 1), true); else moveTask(t, add(today(), 1), false); save(); render(); }
   else if (a === 'delete' && t) { S.tasks = S.tasks.filter(x => x !== t); save(); render(); }
@@ -612,6 +613,59 @@ function openEdit(kind, it) {
       Object.assign(it, { name, target: tg ? Number(tg) : null, unit: f.unit.value.trim() });
     }
     save(); d.close(); render(); toast(`Saved ${name}`);
+  });
+}
+
+// Edit box for a task: name, day, due date and goal, plus Delete (with Undo)
+function openEditTask(it) {
+  if ($('dialog.dlg')) return;
+  closePop(false);
+  const t = today();
+  let when = it.date, due = it.due || null;
+  const wv = !it.date ? 'someday' : it.date === t ? 'today' : it.date === add(t, 1) ? 'tomorrow' : 'pick';
+  const whenSeg = seg('when', [['Today', 'today'], ['Tomorrow', 'tomorrow'], [wv === 'pick' ? short(it.date) : 'Pick a date', 'pick'], ['Someday', 'someday']], wv);
+  const dueSeg = seg('due', [['No due date', 'none'], [due ? `Due ${short(due)}` : 'Pick a date', 'pick']], due ? 'pick' : 'none');
+  const ref = it.date || t, gopts = [...goalsFor('week', weekStart(ref)), ...goalsFor('month', monthStart(ref))];
+  const cur = it.goal_id && S.goals.find(g => g.id === it.goal_id);
+  if (cur && !gopts.includes(cur)) gopts.push(cur);
+  const d = dialog(`<form class="add-form" style="display:contents" novalidate><div class="dlg-head"><h2>Edit task</h2></div>
+<input class="inbox add-main" type="text" name="title" value="${E(it.title)}" aria-label="Task name" autocomplete="off" required>
+<div class="add-rows"><div class="add-row" role="group" aria-labelledby="et-w"><span class="add-label" id="et-w">When</span>${whenSeg}</div>
+<div class="add-row" role="group" aria-labelledby="et-du"><span class="add-label" id="et-du">Due</span>${dueSeg}</div>
+${gopts.length ? `<div class="add-row"><label class="add-label" for="et-g">Goal</label><select id="et-g" name="goal" class="inbox"><option value="">No goal</option>${gopts.map(g => `<option value="${g.id}"${g.id === it.goal_id ? ' selected' : ''}>${E(g.name)}</option>`).join('')}</select></div>` : ''}</div>
+<p class="dlg-err app-note" role="alert" hidden></p>
+<div class="dlg-foot"><button class="btn btn-secondary btn-danger" type="button" data-act="et-del">Delete task</button><span class="dlg-actions"><button class="btn btn-secondary" type="button" data-act="et-cancel">Cancel</button><button class="btn btn-primary" type="submit">Save</button></span></div></form>`);
+  d.setAttribute('aria-label', 'Edit task');
+  const f = d.querySelector('form'), err = d.querySelector('.dlg-err');
+  const setLabel = (name, val, text) => { const l = d.querySelector(`input[name="${name}"][value="${val}"]`).closest('label'); [...l.childNodes].find(n => n.nodeType === 3).textContent = text; };
+  f.title.focus(); f.title.select();
+  d.querySelector('[data-act="et-cancel"]').addEventListener('click', () => d.close());
+  d.addEventListener('click', e => { if (e.target !== d) return; const r = d.getBoundingClientRect(); if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) d.close(); });
+  d.addEventListener('keydown', e => { if (e.key === 'Escape' && pop) { e.preventDefault(); e.stopPropagation(); closePop(); } });
+  // a click (not change) opens the picker, so a second click can change a date already picked
+  d.addEventListener('click', e => {
+    const i = e.target.closest('input[type="radio"][value="pick"]'); if (!i) return;
+    const lab = i.closest('label');
+    if (i.name === 'when') openPicker(lab, when || add(t, 1), day => { when = day; setLabel('when', 'pick', short(day)); }, d);
+    if (i.name === 'due') openPicker(lab, due || add(t, 7), day => { due = day; setLabel('due', 'pick', `Due ${short(day)}`); }, d);
+  });
+  d.addEventListener('change', e => { if (e.target.name === 'due' && e.target.value === 'none') { due = null; setLabel('due', 'pick', 'Pick a date'); } });
+  d.querySelector('[data-act="et-del"]').addEventListener('click', () => {
+    const i = S.tasks.indexOf(it);
+    S.tasks.splice(i, 1); save(); d.close(); render();
+    toast(`Deleted ${it.title}`, () => { S.tasks.splice(i, 0, it); save(); render(); toast(`${it.title} is back`); });
+  });
+  f.addEventListener('submit', e => {
+    e.preventDefault();
+    const title = f.title.value.trim();
+    if (!title) { err.textContent = 'Give the task a name first.'; err.hidden = false; f.title.focus(); return; }
+    const w = f.when.value, nd = w === 'today' ? t : w === 'tomorrow' ? add(t, 1) : w === 'pick' ? (when || it.date || add(t, 1)) : null;
+    it.title = title;
+    it.due = f.due.value === 'pick' ? due : null;
+    if (f.goal) it.goal_id = f.goal.value || null;
+    if (nd !== it.date) { if (nd) moveTask(it, nd, false); else toSomeday(it); }
+    save(); d.close(); render();
+    toast(!nd ? `Saved. It's in Someday.` : nd === t ? 'Saved' : `Saved. It's on ${short(nd)}.`);
   });
 }
 
