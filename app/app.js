@@ -144,7 +144,7 @@ function header() {
   const v = R.view, d = R.date;
   const unit = unitOf(v);
   const label = unit === 'day' ? dmy(d) : unit === 'week' ? `${dm(d)} – ${dm(add(d, 6))}` : `${MON[parse(d).getMonth()]} ${parse(d).getFullYear()}`;
-  const nav = [['Today', 'day'], ['Week', 'week'], ['Month', 'month'], ['Habits', 'habits']].map(([t, k]) => `<a href="${link(k, k === 'day' ? today() : k === 'week' && v === 'month' && today().slice(0, 7) === d.slice(0, 7) ? today() : d)}" class="navpill${k === v ? ' is-on' : ''}"${k === v ? ' aria-current="page"' : ''}>${t}</a>`).join('');
+  const nav = [['Today', 'day'], ['Week', 'week'], ['Month', 'month'], ['Habits', 'habits']].map(([t, k]) => `<a href="${link(k, k === 'day' ? today() : k === 'week' && unitOf(v) === 'month' && today().slice(0, 7) === d.slice(0, 7) ? today() : d)}" class="navpill${k === v ? ' is-on' : ''}"${k === v ? ' aria-current="page"' : ''}>${t}</a>`).join('');
   const sw = SWITCH.replace('class="theme-dark"', `class="theme-dark" data-act="theme"${S.meta.theme === 'dark' ? ' checked' : ''}`);
   return `<header class="day-head"><div class="day-head-left"><span class="wordmark">Sift</span><nav class="navpills" aria-label="Views">${nav}</nav></div>`
     + `<div class="day-head-right">${sw}<button class="btn btn-icon btn-outline" type="button" data-act="prev" aria-label="Previous ${unit}">${I.left}</button>`
