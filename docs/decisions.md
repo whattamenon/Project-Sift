@@ -105,3 +105,10 @@ Sid picked a +1 button on each goal row (his words: "Maybe add +1 on goals"). Ta
 - Someday rows get a Today button (Sid: "Do it.").
 - Task edit (Sid: "Yes, add task edit"): click a task's name to change its name, day, due date and goal; Delete has Undo. Drag and tick are unchanged.
 - Habits tab (Sid: "Okay, build it."; "Don't remove it from the week for now."): Habits sits next to Today, Week and Month, with a Week / Month toggle, tickable, same data as everywhere. Month view lists each habit's count with a link to the tab. Week view's habits card is unchanged. Month layout pending Sid's pick: A strip (default) or B calendar per habit (?hm=b).
+
+## Habits tab layout (2 Jan 2027)
+- Sid picked layout A, Stacked, from three canvas options: the week or month first, then Trends (share done each week and by weekday, last 12 weeks), then a row per habit (12-week line, last 30 days, current and best run).
+- Avoid habits count in the charts; a kept day counts as done.
+- Month is an overview only: a dot per day, nothing to tick. Ticking stays in Week. The calendar variant (?hm=b) is gone.
+- Totals sit at heading size beside the section title ("17 of 38 this week"), with the label small.
+- `?sample` fills the tab with made-up habits in memory only, so the charts can be judged before real history builds up.

@@ -252,40 +252,118 @@ function weekView() {
   return `<div class="day-cols two"><aside class="col col-side">${tracker}</aside>${main}</div>`;
 }
 
-// ---------- habits view ----------
-const habitCount = (h, ds) => { let a = 0, b = 0; ds.forEach(d => { if (dueOn(h, d)) { b++; if (S.habitLog[h.id + '|' + d]) a++; } }); return [a, b]; };
+// ---------- habits view (layout A, Stacked: the period, then trends, then each habit) ----------
+const pct = v => v == null ? '–' : Math.round(v * 100) + '%';
+// ?sample fills this tab with made-up habits; kept in memory only, never saved
+let SAMPLE = null;
+function sampleData(t) {
+  let seed = 11; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  const defs = [['Read 20 pages', 'do', [0,1,2,3,4,5,6], 0.62, 0.25], ['Gym', 'do', [0,2,4], 0.62, 0.2], ['Walk 8k steps', 'do', [0,1,2,3,4,5,6], 0.5, 0.2], ['Sleep by 11', 'do', [0,1,2,3,4,5,6], 0.45, 0.2], ['No sugar', 'avoid', [0,1,2,3,4,5,6], 0.66, 0.12], ['No phone in bed', 'avoid', [0,1,2,3,4,5,6], 0.55, 0.2]];
+  const start = add(t, -83), log = {};
+  const habits = defs.map(([name, type, days, base, lift], k) => {
+    const id = 'sample' + k;
+    for (let i = 0; i < 84; i++) { const d = add(start, i); if (days.includes(wdi(d)) && rnd() < base + lift * i / 83 - (wdi(d) > 4 ? 0.14 : 0)) log[id + '|' + d] = true; }
+    return { id, name, type, days, created: start };
+  });
+  return { habits, log, sample: true };
+}
+const hsrc = () => QS.has('sample') ? (SAMPLE = SAMPLE || sampleData(today())) : { habits: S.habits, log: S.habitLog };
+const habitCount = (h, ds, log = S.habitLog) => { let a = 0, b = 0; ds.forEach(d => { if (dueOn(h, d)) { b++; if (log[h.id + '|' + d]) a++; } }); return [a, b]; };
 // one tick box; past and today can be ticked, future days stay locked
-function hcell(h, d, t, label, sm) {
-  if (!dueOn(h, d)) return `<span class="hcell-off${sm ? ' is-sm' : ''}" aria-hidden="true"></span>`;
-  const on = !!S.habitLog[h.id + '|' + d], later = d > t, now = d === t;
-  const tick = sm ? I.tick.replace('<path ', '<path pathLength="1" ') : I.tick.replace('width="14" height="14"', 'width="18" height="18"').replace('<path ', '<path pathLength="1" ');
-  return `<label class="hcheck${sm ? ' hcheck-sm' : ''}${now ? ' is-today' : ''}"><input type="checkbox" aria-label="${E(h.name)}, ${label}${now ? ' (today)' : ''}" data-act="hlog" data-id="${h.id}" data-date="${d}" id="hx-${h.id}-${d}"${on ? ' checked' : ''}${later ? ' disabled' : ''}><span class="hcheck-box">${tick}</span></label>`;
+function hcell(h, d, t, label, log = S.habitLog) {
+  if (!dueOn(h, d)) return '<span class="hcell-off" aria-hidden="true"></span>';
+  const on = !!log[h.id + '|' + d], later = d > t, now = d === t;
+  const tick = I.tick.replace('width="14" height="14"', 'width="18" height="18"').replace('<path ', '<path pathLength="1" ');
+  return `<label class="hcheck${now ? ' is-today' : ''}"><input type="checkbox" aria-label="${E(h.name)}, ${label}${now ? ' (today)' : ''}" data-act="hlog" data-id="${h.id}" data-date="${d}" id="hx-${h.id}-${d}"${on ? ' checked' : ''}${later ? ' disabled' : ''}><span class="hcheck-box">${tick}</span></label>`;
+}
+// the month is an overview: a mark per day, nothing to tick
+function hdot(h, d, t, log) {
+  const k = !dueOn(h, d) ? 'off' : d > t ? 'later' : log[h.id + '|' + d] ? 'on' : 'miss';
+  const lab = { off: 'not planned', later: 'to come', on: h.type === 'avoid' ? 'kept' : 'done', miss: h.type === 'avoid' ? 'slipped' : 'missed' }[k];
+  return `<span class="mdot is-${k}" role="img" aria-label="${short(d)}: ${lab}" title="${short(d)}: ${lab}"></span>`;
+}
+// numbers for one habit over the 12 weeks up to `end`; days before the habit existed don't count
+function habitStats(h, log, end) {
+  const from = h.created && h.created > add(end, -83) ? h.created : add(end, -83);
+  const due = d => d >= from && d <= end && dueOn(h, d), has = d => !!log[h.id + '|' + d];
+  const rate = ds => { const dd = ds.filter(due); return dd.length ? dd.filter(has).length / dd.length : null; };
+  const weeks = [...Array(12)].map((_, i) => add(weekStart(end), (i - 11) * 7));
+  const weekly = weeks.map(w => rate([0,1,2,3,4,5,6].map(i => add(w, i))));
+  const days = [...Array(84)].map((_, i) => add(end, i - 83));
+  let best = 0, run = 0; days.forEach(d => { if (!due(d)) return; if (has(d)) { run++; best = Math.max(best, run); } else run = 0; });
+  // the current run counts back from the last day; today can still be open
+  let cur = 0; for (let k = days.length - 1; k >= 0; k--) { const d = days[k]; if (!due(d)) continue; if (has(d)) cur++; else if (d === today()) continue; else break; }
+  const wd = [0,1,2,3,4,5,6].map(i => rate(days.filter(d => wdi(d) === i)));
+  return { weeks, weekly, m30: rate(days.slice(-30)), cur, best, wd };
+}
+const vavg = a => { const v = a.filter(x => x != null); return v.length ? v.reduce((x, y) => x + y, 0) / v.length : null; };
+const f1 = n => n.toFixed(1);
+function spark(vals, label) {
+  const w = 120, h = 28, pts = vals.map((v, i) => v == null ? null : [4 + i * (w - 8) / (vals.length - 1), h - 4 - v * (h - 8)]).filter(Boolean);
+  if (pts.length < 2) return `<span class="viz-spark" aria-hidden="true"></span>`;
+  const l = pts[pts.length - 1];
+  return `<svg class="viz-spark" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" role="img" aria-label="${E(label)}"><polyline points="${pts.map(p => p.map(f1).join(',')).join(' ')}" fill="none" stroke="var(--color-accent)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><circle cx="${f1(l[0])}" cy="${f1(l[1])}" r="4" fill="var(--color-accent)" stroke="var(--color-surface)" stroke-width="2"/></svg>`;
+}
+function lineChart(weeks, vals) {
+  const W = 640, H = 200, L = 40, Rt = 20, Tp = 16, B = 28, iw = W - L - Rt, ih = H - Tp - B;
+  const x = i => L + i * iw / (vals.length - 1), y = v => Tp + ih - v * ih;
+  const grid = [0, 0.5, 1].map(v => `<line x1="${L}" x2="${W - Rt}" y1="${f1(y(v))}" y2="${f1(y(v))}" class="viz-grid"/><text x="${L - 8}" y="${f1(y(v) + 4)}" text-anchor="end" class="viz-tick">${v * 100}%</text>`).join('');
+  const xs = weeks.map((w, i) => i % 3 === 0 || i === weeks.length - 1 ? `<text x="${f1(x(i))}" y="${H - 8}" text-anchor="${i === weeks.length - 1 ? 'end' : 'middle'}" class="viz-tick">${dm(w)}</text>` : '').join('');
+  const pts = vals.map((v, i) => v == null ? null : [x(i), y(v), i]).filter(Boolean);
+  const area = `M${f1(pts[0][0])},${f1(y(0))} ` + pts.map(p => `L${f1(p[0])},${f1(p[1])}`).join(' ') + ` L${f1(pts[pts.length - 1][0])},${f1(y(0))} Z`;
+  const dots = pts.map(p => `<g><circle cx="${f1(p[0])}" cy="${f1(p[1])}" r="4" fill="var(--color-accent)" stroke="var(--color-surface)" stroke-width="2"/><title>Week of ${dm(weeks[p[2]])}: ${pct(vals[p[2]])} done</title></g>`).join('');
+  const lp = pts[pts.length - 1];
+  return `<svg class="viz-line" viewBox="0 0 ${W} ${H}" role="img" aria-label="Share of planned habits done each week, last 12 weeks">${grid}${xs}<path d="${area}" fill="var(--color-accent)" opacity="0.1"/><polyline points="${pts.map(p => f1(p[0]) + ',' + f1(p[1])).join(' ')}" fill="none" stroke="var(--color-accent)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>${dots}<text x="${f1(lp[0] - 10)}" y="${f1(lp[1] - 12)}" text-anchor="end" class="viz-val">${pct(vals[lp[2]])}</text></svg>`;
+}
+function weekdayBars(rates) {
+  const W = 320, H = 150, Tp = 22, B = 24, ih = H - Tp - B, bw = 24, gap = (W - 7 * bw) / 7;
+  const ok = rates.filter(v => v != null), hi = Math.max(...ok), lo = Math.min(...ok);
+  return `<svg class="viz-bars" viewBox="0 0 ${W} ${H}" role="img" aria-label="Share done by weekday, last 12 weeks"><line x1="0" x2="${W}" y1="${Tp + ih}" y2="${Tp + ih}" class="viz-grid"/>` + rates.map((v, i) => {
+    const x = gap / 2 + i * (bw + gap), lab = `<text x="${f1(x + bw / 2)}" y="${H - 6}" text-anchor="middle" class="viz-tick">${WDN[i]}</text>`;
+    if (v == null) return `<g>${lab}<title>${WDL[i]}: no planned days yet</title></g>`;
+    const hg = Math.max(4, v * ih), y0 = Tp + ih - hg;
+    const val = v === hi || v === lo ? `<text x="${f1(x + bw / 2)}" y="${f1(y0 - 6)}" text-anchor="middle" class="viz-val">${pct(v)}</text>` : '';
+    return `<g><path d="M${f1(x)},${Tp + ih} V${f1(y0 + 4)} Q${f1(x)},${f1(y0)} ${f1(x + 4)},${f1(y0)} H${f1(x + bw - 4)} Q${f1(x + bw)},${f1(y0)} ${f1(x + bw)},${f1(y0 + 4)} V${Tp + ih} Z" fill="var(--color-accent)"/>${val}${lab}<title>${WDL[i]}: ${pct(v)} done</title></g>`;
+  }).join('') + '</svg>';
 }
 function habitsView() {
-  const t = today(), mode = hmode(), d0 = R.date;
+  const t = today(), mode = hmode(), d0 = R.date, src = hsrc(), log = src.log, hs = src.habits;
   const ds = mode === 'week' ? [0,1,2,3,4,5,6].map(i => add(d0, i)) : [...Array(daysIn(d0))].map((_, i) => d0.slice(0, 8) + p2(i + 1));
-  const name = h => `<button class="name-edit" type="button" data-act="edit-habit" data-id="${h.id}" title="Edit ${E(h.name)}">${E(h.name)}</button>${h.type === 'avoid' ? '<span class="hg-tag">Avoid</span>' : ''}`;
+  const end = ds[ds.length - 1] < t ? ds[ds.length - 1] : t;
+  const tag = h => h.type === 'avoid' ? '<span class="hg-tag">Avoid</span>' : '';
+  const name = h => (src.sample ? `<span class="nm">${E(h.name)}</span>` : `<button class="name-edit" type="button" data-act="edit-habit" data-id="${h.id}" title="Edit ${E(h.name)}">${E(h.name)}</button>`) + tag(h);
   const toggle = `<div class="seg habits-mode" role="group" aria-label="Show habits by">${[['Week', 'week'], ['Month', 'month']].map(([l, v]) => `<button type="button" class="seg-btn${v === mode ? ' is-on' : ''}" data-act="hmode" data-mode="${v}" aria-pressed="${v === mode}">${l}</button>`).join('')}</div>`;
-  let body = '', A = 0, B = 0;
-  if (!S.habits.length) body = '<p class="card-sub is-empty">No habits yet. Add one with Add anything.</p>';
-  else if (mode === 'week') {
+  const sec = (title, total, body) => `<section class="hsec"><div class="hsec-head"><h2>${title}</h2>${total || ''}</div>${body}</section>`;
+  const thisPeriod = mode === 'week' ? weekStart(t) === d0 : monthStart(t) === d0;
+  let period = '', A = 0, B = 0;
+  if (mode === 'week') {
     const ti = ds.indexOf(t);
-    body = `<table class="hgrid"><colgroup><col>${'<col class="hg-day">'.repeat(7)}<col class="hg-total"></colgroup><thead><tr><th scope="col" class="hg-name">Habit</th>` + ds.map((d, i) => `<th scope="col"${i === ti ? ' class="is-today"' : ''}><abbr title="${WDN[i]} ${dm(d)}">${'MTWTFSS'[i]}</abbr></th>`).join('') + '<th scope="col" class="hg-total">Total</th></tr></thead><tbody>'
-      + S.habits.map(h => { const [a, b] = habitCount(h, ds); A += a; B += b; return `<tr><th scope="row" class="hg-name">${name(h)}</th>${ds.map((d, i) => `<td>${hcell(h, d, t, WDN[i])}</td>`).join('')}<td class="hg-total">${a} of ${b}</td></tr>`; }).join('') + '</tbody></table>';
-  } else if (QS.get('hm') === 'b') {
-    // B: a small month calendar per habit
-    const first = wdi(d0);
-    body = '<div class="hcal-grid">' + S.habits.map(h => { const [a, b] = habitCount(h, ds); A += a; B += b;
-      return `<section class="hcal" aria-label="${E(h.name)}"><div class="hcal-head"><span class="hcal-name">${name(h)}</span><span class="goal-count">${a} of ${b}</span></div><div class="hcal-days">${WDN.map(x => `<span class="hcal-wd" aria-hidden="true">${x[0]}</span>`).join('')}${'<span aria-hidden="true"></span>'.repeat(first)}${ds.map(d => hcell(h, d, t, short(d), true)).join('')}</div></section>`; }).join('') + '</div>';
+    period = `<table class="hgrid"><colgroup><col>${'<col class="hg-day">'.repeat(7)}<col class="hg-total"></colgroup><thead><tr><th scope="col" class="hg-name">Habit</th>` + ds.map((d, i) => `<th scope="col"${i === ti ? ' class="is-today"' : ''}><abbr title="${WDN[i]} ${dm(d)}">${'MTWTFSS'[i]}</abbr></th>`).join('') + '<th scope="col" class="hg-total">Total</th></tr></thead><tbody>'
+      + hs.map(h => { const [a, b] = habitCount(h, ds, log); A += a; B += b; return `<tr><th scope="row" class="hg-name">${name(h)}</th>${ds.map((d, i) => `<td>${hcell(h, d, t, WDN[i], log)}</td>`).join('')}<td class="hg-total">${a} of ${b}</td></tr>`; }).join('') + '</tbody></table>';
   } else {
-    // A: one strip per habit, a box for every day of the month
-    body = `<div class="hstrip-wrap"><table class="hgrid hstrip"><thead><tr><th scope="col" class="hg-name">Habit</th>${ds.map(d => `<th scope="col"${d === t ? ' class="is-today"' : ''}><abbr title="${short(d)}">${+d.slice(8)}</abbr></th>`).join('')}<th scope="col" class="hg-total">Total</th></tr></thead><tbody>`
-      + S.habits.map(h => { const [a, b] = habitCount(h, ds); A += a; B += b; return `<tr><th scope="row" class="hg-name">${name(h)}</th>${ds.map(d => `<td>${hcell(h, d, t, short(d), true)}</td>`).join('')}<td class="hg-total">${a} of ${b}</td></tr>`; }).join('') + '</tbody></table></div>';
+    const sofar = ds.filter(d => d <= t);
+    period = `<div class="hstrip-wrap"><table class="hgrid hstrip"><thead><tr><th scope="col" class="hg-name">Habit</th>${ds.map(d => `<th scope="col"${d === t ? ' class="is-today"' : ''}><abbr title="${short(d)}">${+d.slice(8)}</abbr></th>`).join('')}<th scope="col" class="hg-total">Total</th></tr></thead><tbody>`
+      + hs.map(h => { const [a, b] = habitCount(h, sofar, log); A += a; B += b; return `<tr><th scope="row" class="hg-name">${name(h)}</th>${ds.map(d => `<td>${hdot(h, d, t, log)}</td>`).join('')}<td class="hg-total">${a} of ${b}</td></tr>`; }).join('') + '</tbody></table></div>'
+      + '<p class="viz-key"><span class="mdot is-on"></span>Done or kept<span class="mdot is-miss"></span>Missed<span class="mdot is-later"></span>To come</p>';
   }
-  const period = mode === 'week' ? 'this week' : 'this month';
-  const main = `<main class="col col-main">${offBar()}<div class="habits-top"><h1 class="headline">Habits</h1>${toggle}</div>`
-    + `<section class="habits-body" aria-label="Habits ${period}"><p class="habits-sum">${S.habits.length ? `${A} of ${B} ${period}` : ''}</p>${body}</section></main>`;
-  return `<div class="day-cols one">${main}</div>`;
+  const label = mode === 'week' ? (thisPeriod ? 'this week' : 'that week') : (thisPeriod ? 'so far this month' : `in ${MON[+d0.slice(5, 7) - 1]}`);
+  const total = B ? `<p class="htotal"><span class="htotal-n">${A} of ${B}</span><span class="htotal-l">${label}</span></p>` : '';
+  const title = mode === 'week' ? (thisPeriod ? 'This week' : `Week of ${dm(d0)}`) : MON[+d0.slice(5, 7) - 1];
+  let main;
+  if (!hs.length) main = sec(title, '', '<p class="card-sub is-empty">No habits yet. Add one with Add anything.</p>');
+  else {
+    const st = hs.map(h => habitStats(h, log, end));
+    const allW = st[0].weeks.map((_, k) => vavg(st.map(x => x.weekly[k]))), allD = [0,1,2,3,4,5,6].map(k => vavg(st.map(x => x.wd[k])));
+    const panel = (h3, sub, body) => `<section class="viz-panel"><h3 class="viz-h">${h3}</h3><p class="viz-sub">${sub}</p>${body}</section>`;
+    const trends = allW.filter(v => v != null).length < 2
+      ? '<p class="card-sub is-empty">Trends show up after two weeks of ticking. Add ?sample to the address to see them with made-up habits.</p>'
+      : `<div class="viz-two">${panel('Each week', 'Share of planned habits done, last 12 weeks', lineChart(st[0].weeks, allW))}${panel('By weekday', 'Share done, last 12 weeks', weekdayBars(allD))}</div>`;
+    const word = h => h.type === 'avoid' ? 'kept' : 'done';
+    const rows = `<div class="viz-rows">${hs.map((h, i) => `<div class="viz-row"><span class="viz-name">${E(h.name)}${tag(h)}</span>${spark(st[i].weekly, `${h.name}, last 12 weeks`)}<span class="viz-stat">${st[i].m30 == null ? 'Nothing planned yet' : `${pct(st[i].m30)} ${word(h)}, last 30 days`}</span><span class="viz-stat">${st[i].cur} day${st[i].cur !== 1 ? 's' : ''} in a row, best ${st[i].best}</span></div>`).join('')}</div>`;
+    main = sec(title, total, period) + sec('Trends', '', trends) + sec('Each habit', '', rows);
+  }
+  const note = src.sample ? '<p class="viz-sample" role="note">Sample data: made-up habits, shown because the address has ?sample. Nothing here is saved.</p>' : '';
+  return `<div class="day-cols one"><main class="col col-main">${offBar()}<div class="habits-top"><h1 class="headline">Habits</h1>${toggle}</div>${note}${main}</main></div>`;
 }
 
 // ---------- month view ----------
@@ -400,7 +478,7 @@ function onChange(e) {
   const d = R.date;
   if (a === 'done') { const t = task(el.closest('[data-task]').dataset.task); t.done = el.checked; save(); render(); }
   else if (a === 'pill') { const k = el.dataset.id + '|' + d; if (el.checked) S.dayHabit[k] = true; else delete S.dayHabit[k]; save(); render(); }
-  else if (a === 'hlog') { const k = el.dataset.id + '|' + el.dataset.date; if (el.checked) S.habitLog[k] = true; else delete S.habitLog[k]; save(); render(); }
+  else if (a === 'hlog') { const k = el.dataset.id + '|' + el.dataset.date, lg = el.dataset.id.startsWith('sample') && SAMPLE ? SAMPLE.log : S.habitLog; if (el.checked) lg[k] = true; else delete lg[k]; if (lg === S.habitLog) save(); render(); }
   else if (a === 'checkin') {
     let v = el.value.trim();
     if (el.dataset.metric === 'wake') { if (/^\d{2}$/.test(v)) v = v + ':00'; else if (v && !/^\d{2}:\d{2}$/.test(v)) { hint(el, 'wake', true); return; } }
