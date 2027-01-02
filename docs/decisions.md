@@ -112,3 +112,6 @@ Sid picked a +1 button on each goal row (his words: "Maybe add +1 on goals"). Ta
 - Month is an overview only: a dot per day, nothing to tick. Ticking stays in Week. The calendar variant (?hm=b) is gone.
 - Totals sit at heading size beside the section title ("17 of 38 this week"), with the label small.
 - No sample data in the app (Sid: "remove the sample data now"); the charts fill in from real ticks after two weeks.
+
+## Waist in the week tracker (2 Jan 2027)
+- Sid's ask: "Add Waist (cm) with weight to weekly". Weight and Waist now sit side by side as two tiles under sleep and steps, each typed once a week with one decimal, saved per week, with the change from last week.

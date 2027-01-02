@@ -186,7 +186,7 @@ function dayView() {
 function weekStats(ws) {
   const vals = k => [0,1,2,3,4,5,6].map(i => (S.checkins[add(ws, i)] || {})[k]).map(v => Number(String(v ?? '').replace(/,/g, ''))).filter(v => v > 0);
   const avg = a => a.length ? Math.round(a.reduce((x, y) => x + y, 0) / a.length) : null;
-  return { sleep: avg(vals('sleep')), steps: avg(vals('steps')), weight: S.weeks[ws]?.weight ?? null };
+  return { sleep: avg(vals('sleep')), steps: avg(vals('steps')), weight: S.weeks[ws]?.weight ?? null, waist: S.weeks[ws]?.waist ?? null };
 }
 function delta(now, before, unit, fmt = n => n.toLocaleString('en-GB')) {
   if (now == null || before == null || now === '' || before === '') return `<span class="trk-tile-delta" aria-hidden="true">&nbsp;</span>`;
@@ -198,10 +198,12 @@ function delta(now, before, unit, fmt = n => n.toLocaleString('en-GB')) {
 function weekView() {
   const ws = R.date, s = weekStats(ws), p = weekStats(add(ws, -7)), w = S.weeks[ws] || { highlights: [] }, t = today();
   const num = v => v == null ? '–' : v.toLocaleString('en-GB');
+  // weight and waist are typed in once a week, side by side
+  const meas = (k, label, icon, unit) => `<div class="trk-tile"><label class="trk-tile-label" for="wk-${k}">${icon}${label}</label><label class="inbox trk-tile-edit" for="wk-${k}"><input id="wk-${k}" type="text" inputmode="decimal" maxlength="5" autocomplete="off" value="${E(w[k] ?? '')}" aria-describedby="wk-${k}-u" data-act="${k}"><span class="field-unit" id="wk-${k}-u">${unit}</span></label>${delta(s[k], p[k], unit).replace('<span class="trk-tile-delta"', `<span id="wk-${k}-d" class="trk-tile-delta"`)}</div>`;
   const tracker = card('Tracker', '<div class="trk-tiles">'
     + `<div class="trk-tile"><span class="trk-tile-label">${I.moon}Avg sleep</span><span class="trk-tile-value">${num(s.sleep)}</span>${delta(s.sleep, p.sleep, '')}</div>`
     + `<div class="trk-tile"><span class="trk-tile-label">${I.steps}Avg steps</span><span class="trk-tile-value">${num(s.steps)}</span>${delta(s.steps, p.steps, '')}</div>`
-    + `<div class="trk-tile trk-tile-wide"><label class="trk-tile-label" for="wk-weight">${I.scale}Weight</label><label class="inbox trk-tile-edit" for="wk-weight"><input id="wk-weight" type="text" inputmode="decimal" maxlength="5" autocomplete="off" value="${E(w.weight ?? '')}" aria-describedby="wk-weight-u" data-act="weight"><span class="field-unit" id="wk-weight-u">kg</span></label>${delta(s.weight, p.weight, 'kg').replace('<span class="trk-tile-delta"', '<span id="wk-weight-d" class="trk-tile-delta"')}</div>`
+    + meas('weight', 'Weight', I.scale, 'kg') + meas('waist', 'Waist', I.tape, 'cm')
     + '</div><p class="card-sub">Sleep and steps are averages of your check-ins. Arrows compare with last week.</p>', 'tracker');
   // habit grid
   let A = 0, B = 0;
@@ -476,14 +478,14 @@ function onChange(e) {
   else if (a === 'mood') { (S.checkins[d] ||= {}).mood = el.value; save(); }
   else if (a === 'dayline') { day(d).line = el.value; save(); }
   else if (a === 'sticky') { day(d).sticky = el.value; save(); }
-  else if (a === 'weight') { const v = el.value.trim().replace(',', '.').replace(/\.$/, ''); wk(d).weight = v === '' ? null : v; el.value = v; el.dataset.prev = v; save();
-    const p = weekStats(add(d, -7)), old = document.getElementById('wk-weight-d'), tmp = document.createElement('div');
-    tmp.innerHTML = delta(v === '' ? null : v, p.weight, 'kg'); const n = tmp.firstChild; n.id = 'wk-weight-d'; old.replaceWith(n); }
+  else if (a === 'weight' || a === 'waist') { const v = el.value.trim().replace(',', '.').replace(/\.$/, ''); wk(d)[a] = v === '' ? null : v; el.value = v; el.dataset.prev = v; save();
+    const p = weekStats(add(d, -7)), old = document.getElementById('wk-' + a + '-d'), tmp = document.createElement('div');
+    tmp.innerHTML = delta(v === '' ? null : v, p[a], a === 'weight' ? 'kg' : 'cm'); const n = tmp.firstChild; n.id = 'wk-' + a + '-d'; old.replaceWith(n); }
   else if (a === 'wdesc') { wk(d).description = el.value; save(); }
   else if (a === 'theme') { S.meta.theme = el.checked ? 'dark' : 'light'; save(); document.documentElement.dataset.theme = S.meta.theme; }
 }
 // ---------- field rules: bad characters never get in ----------
-const HINT = { wake: 'Use hh:mm', sleep: '0 to 100', steps: 'Digits only', weight: 'Like 72.5' };
+const HINT = { wake: 'Use hh:mm', sleep: '0 to 100', steps: 'Digits only', weight: 'Like 72.5', waist: 'Like 82.5' };
 function cleanWake(raw) {
   let out = '';
   for (const c of raw.replace(/\D/g, '')) {
@@ -500,23 +502,23 @@ function cleanField(kind, raw) {
   if (kind === 'wake') return cleanWake(raw);
   if (kind === 'sleep') { const d = raw.replace(/\D/g, '').slice(0, 3); return d === '' || +d <= 100 ? String(d === '' ? '' : +d) : null; }
   if (kind === 'steps') { const d = raw.replace(/\D/g, '').replace(/^0+(?=\d)/, '').slice(0, 6); return d; }
-  if (kind === 'weight') { const m = /^(\d{0,3})(?:[.,](\d?))?$/.exec(raw.trim()); return m ? m[1] + (raw.includes('.') || raw.includes(',') ? '.' + (m[2] || '') : '') : null; }
+  if (kind === 'weight' || kind === 'waist') { const m = /^(\d{0,3})(?:[.,](\d?))?$/.exec(raw.trim()); return m ? m[1] + (raw.includes('.') || raw.includes(',') ? '.' + (m[2] || '') : '') : null; }
   return raw;
 }
 function hint(el, kind, on) {
-  const w = kind === 'weight' ? document.getElementById('wk-weight-d') : document.getElementById('ci-' + kind + '-w');
+  const w = kind === 'weight' || kind === 'waist' ? document.getElementById('wk-' + kind + '-d') : document.getElementById('ci-' + kind + '-w');
   if (!w) return;
   if (on) { w.dataset.was ??= w.textContent; w.textContent = HINT[kind]; w.classList.add('is-hint'); clearTimeout(w._t); w._t = setTimeout(() => hint(el, kind, false), 2500); }
   else if (w.classList.contains('is-hint')) { w.textContent = w.dataset.was || ''; delete w.dataset.was; w.classList.remove('is-hint'); }
 }
 function guard(el) {
-  const kind = el.dataset.act === 'weight' ? 'weight' : el.dataset.act === 'checkin' ? el.dataset.metric : null;
+  const kind = el.dataset.act === 'weight' || el.dataset.act === 'waist' ? el.dataset.act : el.dataset.act === 'checkin' ? el.dataset.metric : null;
   if (!kind) return;
   const prev = el.dataset.prev ?? '', raw = el.value, c = cleanField(kind, raw), next = c == null ? prev : c;
   if (next !== raw) { el.value = next; el.setSelectionRange(next.length, next.length); hint(el, kind, true); }
   el.dataset.prev = el.value;
 }
-document.addEventListener('focusin', e => { const el = e.target; if (el.dataset && (el.dataset.act === 'checkin' || el.dataset.act === 'weight')) el.dataset.prev = el.value; });
+document.addEventListener('focusin', e => { const el = e.target; if (el.dataset && (el.dataset.act === 'checkin' || el.dataset.act === 'weight' || el.dataset.act === 'waist')) el.dataset.prev = el.value; });
 function onInput(e) {
   const el = e.target;
   guard(el);
@@ -531,7 +533,7 @@ function onKey(e) {
     else wk(R.date).highlights.push(v);
     save(); render(); return;
   }
-  if (e.key === 'Enter' && (el.dataset.act === 'checkin' || el.dataset.act === 'weight' || el.dataset.act === 'dayline')) { el.blur(); el.focus(); return; }
+  if (e.key === 'Enter' && (el.dataset.act === 'checkin' || el.dataset.act === 'weight' || el.dataset.act === 'waist' || el.dataset.act === 'dayline')) { el.blur(); el.focus(); return; }
   // Alt + up/down moves the focused task
   if (e.altKey && (e.key === 'ArrowUp' || e.key === 'ArrowDown')) {
     const row = el.closest('[data-task]'); if (!row || !row.hasAttribute('draggable')) return;
