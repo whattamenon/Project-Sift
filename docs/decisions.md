@@ -93,3 +93,6 @@ Sid picked a +1 button on each goal row (his words: "Maybe add +1 on goals"). Ta
 ## Week view order (2 Jan 2027)
 - Sid: "Let's get tasks up top, habits in maybe a card below that." Order is now Tasks by day, Habits card, Goals, Highlights, Describe your week.
 - Habits card look: Sid picked the big section heading with the week's count ("The big heading works.") over the small side-card label.
+
+## Habits in past weeks (2 Jan 2027)
+- Sid: "Yes. Past weeks, not future weeks." Habits (Do and Avoid) can be ticked in past weeks and the current week; future days stay locked. A habit now shows in weeks before the one it was added in.

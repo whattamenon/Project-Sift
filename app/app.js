@@ -49,7 +49,7 @@ const wk = w => (S.weeks[w] ||= { highlights: [] });
 const goalsFor = (period, start) => S.goals.filter(g => g.period === period && g.start === start);
 const goalCount = g => S.tasks.filter(t => t.goal_id === g.id && t.done).length + (g.manual || 0);
 const goalText = g => { const n = goalCount(g); return g.target ? `${n} of ${g.target}${g.unit ? ' ' + g.unit : ''}` : `${n} done`; };
-const dueOn = (h, d) => (!h.created || d >= h.created) && (h.days || [0,1,2,3,4,5,6]).includes(wdi(d));
+const dueOn = (h, d) => (h.days || [0,1,2,3,4,5,6]).includes(wdi(d));
 
 // check-in bands: placeholders until Sid sets real ones (app/config/checkin-goals.json)
 let BANDS = { wake: { better: 'lower', great: '07:00', ok: '08:00' }, sleep: { better: 'higher', great: 76, ok: 65 }, steps: { better: 'higher', great: 8000, ok: 5000 } };
@@ -189,8 +189,8 @@ function weekView() {
     + '</div><p class="card-sub">Sleep and steps are averages of your check-ins. Arrows compare with last week.</p>', 'tracker');
   // habit grid
   let A = 0, B = 0;
-  // a habit shows only in weeks it existed for
-  const hb = S.habits.filter(h => !h.created || h.created <= add(ws, 6)).map(h => {
+  // habits can be ticked in past weeks too (Sid, 2 Jan); future days stay locked
+  const hb = S.habits.map(h => {
     let a = 0, b = 0;
     const cells = [0,1,2,3,4,5,6].map(i => {
       const d = add(ws, i);
