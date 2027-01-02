@@ -518,7 +518,7 @@ function openAdd() {
   const whenSeg = wkDays
     ? '<div class="seg seg-days" role="radiogroup" aria-label="When">' + wkDays.map((x, i) => `<label><input type="radio" name="when" value="d:${x}" aria-label="${WDL[i]} ${dm(x)}"${x === wkDef ? ' checked' : ''}${x < t ? ' disabled' : ''}>${WDN[i]}</label>`).join('') + '<label><input type="radio" name="when" value="someday">Someday</label></div>'
     : seg('when', [['Today', 'today'], ['Tomorrow', 'tomorrow'], ['Pick a date', 'pick'], ['Someday', 'someday']], 'today');
-  const whenHint = wkDays ? `Goes on ${short(wkDef)}.` : 'Someday means no date.';
+  const whenHint = wkDays ? `Goes on ${short(wkDef)}.` : 'Goes on today.';
   const d = dialog(`<form class="add-form" style="display:contents" novalidate>
 <input class="inbox add-main" type="text" name="title" placeholder="What do you want to add?" aria-label="What do you want to add?" autocomplete="off" required>
 ${seg('kind', [['Task', 'task', 't-task'], ['Habit', 'habit', 't-habit'], ['Goal', 'goal', 't-goal']], 'task', 'What it is')}
@@ -547,7 +547,7 @@ ${gopts.length ? '' : '<!--'}<div class="add-row"><label class="add-label" for="
     if (e.target.name === 'when') {
       if (e.target.value === 'pick') openPicker(e.target.closest('label'), when || add(t, 1), day => { when = day; hint.textContent = `Goes on ${short(day)}.`; }, d);
       else if (e.target.value.startsWith('d:')) { when = null; hint.textContent = `Goes on ${short(e.target.value.slice(2))}.`; }
-      else { when = null; hint.textContent = 'Someday means no date.'; }
+      else { when = null; hint.textContent = e.target.value === 'today' ? 'Goes on today.' : e.target.value === 'tomorrow' ? `Goes on ${short(add(t, 1))}.` : 'Someday means no date.'; }
     }
   });
   d.addEventListener('keydown', e => { if (e.key === 'Escape' && pop) { e.preventDefault(); e.stopPropagation(); closePop(); } });

@@ -96,3 +96,10 @@ Sid picked a +1 button on each goal row (his words: "Maybe add +1 on goals"). Ta
 
 ## Habits in past weeks (2 Jan 2027)
 - Sid: "Yes. Past weeks, not future weeks." Habits (Do and Avoid) can be ticked in past weeks and the current week; future days stay locked. A habit now shows in weeks before the one it was added in.
+
+## Quick fixes from the 2 Jan call
+- Add box: Cancel button; Escape or a click outside closes it. Hint now matches the When pick.
+- Edit or delete a habit or goal by clicking its name; Delete has Undo.
+- Due dates: "Due" row in the Add box (No due date / Pick a date); open tasks show "Due Fri, 15 Jan".
+- Off-today bar on day, week and month views ("Viewing a past day: ..."), with Back to today / this week / this month (Sid: "Yep, you can do that.").
+- Someday rows get a Today button (Sid: "Do it.").
