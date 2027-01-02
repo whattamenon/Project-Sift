@@ -245,6 +245,7 @@ input.inbox{padding:0 var(--space-3)}
 .add-pair{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:var(--space-3)}
 .add-panel{display:none}
 .dlg:has(.t-task:checked) .p-task,.dlg:has(.t-habit:checked) .p-habit,.dlg:has(.t-goal:checked) .p-goal{display:flex}
+.dlg-actions{display:flex;align-items:center;gap:var(--space-2);flex-shrink:0}
 .add-go,.add-hint{display:none}
 .dlg:has(.t-task:checked) .go-task,.dlg:has(.t-habit:checked) .go-habit,.dlg:has(.t-goal:checked) .go-goal{display:inline-flex}
 .dlg:has(.t-task:checked) .h-task,.dlg:has(.t-habit:checked) .h-habit,.dlg:has(.t-goal:checked) .h-goal{display:block}
