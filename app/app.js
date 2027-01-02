@@ -108,7 +108,7 @@ function taskRow(t, { handle = true, someday = false } = {}) {
     + (handle ? `<span class="task-handle" role="img" aria-label="Drag to move, or press Alt and the up or down arrow" title="Drag to move, or Alt + ↑/↓">${I.handle}</span>` : '')
     + cbx(t.done, t.title, `data-act="done" id="cb-${t.id}"`)
     + `<span class="task-title" title="${E(t.title)}">${E(t.title)}</span>${tag}<span class="task-actions">`
-    + (someday ? `<button class="btn btn-ghost btn-sm" type="button" data-act="to-today" aria-label="Move ${E(t.title)} to today" title="Move to today">Today</button>` : '')
+    + (someday ? `<button class="btn btn-ghost task-today" type="button" data-act="to-today" aria-label="Move ${E(t.title)} to today" title="Move to today">Today</button>` : '')
     + `<button class="btn btn-icon" type="button" data-act="tomorrow" aria-label="${someday ? 'Plan' : 'Move'} ${E(t.title)} ${someday ? 'for' : 'to'} tomorrow" title="${someday ? 'Plan for tomorrow' : 'Move to tomorrow'}">${I.tomorrow}</button>`
     + `<button class="btn btn-icon btn-danger" type="button" data-act="delete" aria-label="Delete ${E(t.title)}" title="Delete">${I.trash}</button></span></div>`;
 }
