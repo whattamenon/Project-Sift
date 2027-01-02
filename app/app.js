@@ -92,7 +92,7 @@ const seg = (name, opts, val, label = '', cls = '') => `<div class="seg${cls ? '
 
 function taskRow(t, { handle = true, someday = false } = {}) {
   const g = t.goal_id && S.goals.find(x => x.id === t.goal_id);
-  const tag = (g ? `<span class="task-goal" title="Counts toward ${E(g.name)}">${E(g.name)}</span>` : '') + (stuck(t) ? `<span class="task-tag">Moved ${t.push_count} times</span>` : '');
+  const tag = (g ? `<span class="task-goal" title="Counts toward ${E(g.name)}">${E(g.name)}</span>` : '') + (t.due && !t.done ? `<span class="task-tag">Due ${E(short(t.due))}</span>` : '') + (stuck(t) ? `<span class="task-tag">Moved ${t.push_count} times</span>` : '');
   return `<div class="task${t.done ? ' is-done' : ''}" data-task="${t.id}"${handle ? ' draggable="true"' : ''}>`
     + (handle ? `<span class="task-handle" role="img" aria-label="Drag to move, or press Alt and the up or down arrow" title="Drag to move, or Alt + ↑/↓">${I.handle}</span>` : '')
     + cbx(t.done, t.title, `data-act="done" id="cb-${t.id}"`)
@@ -498,7 +498,7 @@ function openAdd() {
   const t = today(), ws = weekStart(R.view === 'day' ? R.date : t), ms = monthStart(R.view === 'day' ? R.date : t);
   const gopts = [...goalsFor('week', ws), ...goalsFor('month', ms)];
   const days = 'MTWTFSS'.split('').map((x, i) => `<label class="day-tog"><input type="checkbox" name="days" value="${i}" aria-label="${WDL[i]}" checked>${x}</label>`).join('');
-  let when = null;
+  let when = null, due = null;
   const wkDays = R.view === 'week' && add(R.date, 6) >= t ? [0,1,2,3,4,5,6].map(i => add(R.date, i)) : null;
   const wkDef = wkDays && (wkDays.includes(t) ? t : wkDays[0]);
   const whenSeg = wkDays
@@ -509,6 +509,7 @@ function openAdd() {
 <input class="inbox add-main" type="text" name="title" placeholder="What do you want to add?" aria-label="What do you want to add?" autocomplete="off" required>
 ${seg('kind', [['Task', 'task', 't-task'], ['Habit', 'habit', 't-habit'], ['Goal', 'goal', 't-goal']], 'task', 'What it is')}
 <div class="add-rows add-panel p-task"><div class="add-row" role="group" aria-labelledby="ad-w"><span class="add-label" id="ad-w">When</span>${whenSeg}</div>
+<div class="add-row" role="group" aria-labelledby="ad-du"><span class="add-label" id="ad-du">Due</span>${seg('due', [['No due date', 'none'], ['Pick a date', 'pick']], 'none')}</div>
 ${gopts.length ? '' : '<!--'}<div class="add-row"><label class="add-label" for="ad-g">Goal</label><select id="ad-g" name="goal" class="inbox"><option value="">No goal</option>${gopts.map(g => `<option value="${g.id}">${E(g.name)}</option>`).join('')}</select></div>${gopts.length ? '' : '-->'}</div>
 <div class="add-rows add-panel p-habit"><div class="add-row" role="group" aria-labelledby="ad-ty"><span class="add-label" id="ad-ty">Type</span>${seg('type', [['Do', 'do'], ['Avoid', 'avoid']], 'do')}</div>
 <div class="add-row" role="group" aria-labelledby="ad-dy"><span class="add-label" id="ad-dy">Days</span><div class="days">${days}</div></div></div>
@@ -524,6 +525,11 @@ ${gopts.length ? '' : '<!--'}<div class="add-row"><label class="add-label" for="
   f.title.focus();
   d.addEventListener('change', e => {
     if (e.target.name === 'type') d.querySelector('[data-type-hint]').textContent = e.target.value === 'avoid' ? 'Avoid habits are ticked in the week grid.' : 'Shows as a pill on its days.';
+    if (e.target.name === 'due') {
+      const lab = e.target.closest('label'), txt = [...lab.childNodes].find(n => n.nodeType === 3);
+      if (e.target.value === 'pick') openPicker(lab, due || add(t, 7), day => { due = day; txt.textContent = `Due ${short(day)}`; }, d);
+      else { due = null; const pl = d.querySelector('input[name="due"][value="pick"]').closest('label'); [...pl.childNodes].find(n => n.nodeType === 3).textContent = 'Pick a date'; }
+    }
     if (e.target.name === 'when') {
       if (e.target.value === 'pick') openPicker(e.target.closest('label'), when || add(t, 1), day => { when = day; hint.textContent = `Goes on ${short(day)}.`; }, d);
       else if (e.target.value.startsWith('d:')) { when = null; hint.textContent = `Goes on ${short(e.target.value.slice(2))}.`; }
@@ -538,7 +544,7 @@ ${gopts.length ? '' : '<!--'}<div class="add-row"><label class="add-label" for="
     const kind = f.kind.value; let msg = '';
     if (kind === 'task') {
       const w = f.when.value, date = w.startsWith('d:') ? w.slice(2) : w === 'today' ? t : w === 'tomorrow' ? add(t, 1) : w === 'pick' ? (when || add(t, 1)) : null;
-      S.tasks.push({ id: uid(), title, date, done: false, order: date ? nextOrder(date) : Math.max(0, ...S.tasks.filter(x => !x.date).map(x => x.order + 1)), push_count: 0, goal_id: (f.goal && f.goal.value) || null, due: null, created: t });
+      S.tasks.push({ id: uid(), title, date, done: false, order: date ? nextOrder(date) : Math.max(0, ...S.tasks.filter(x => !x.date).map(x => x.order + 1)), push_count: 0, goal_id: (f.goal && f.goal.value) || null, due: f.due.value === 'pick' ? due : null, created: t });
       msg = !date ? 'Added to Someday' : date === t ? 'Added to Today' : `Added to ${short(date)}`;
     } else if (kind === 'habit') {
       const ds = $$('input[name="days"]:checked', f).map(x => +x.value);
